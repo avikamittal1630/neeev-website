@@ -1,62 +1,447 @@
 /* =========================================================
-   VichaarLok OS — Interactive Launchpad Logic (by SixGen)
+   VichaarLok by SixGen — Friendly Interactive Scripts
    Zero external dependencies. Pure Vanilla JS.
    ========================================================= */
 
 (() => {
   'use strict';
 
-  /* ---------- Utilities ---------- */
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  function getISTTimestamp(withDate = false) {
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
+  /* ---------- 1. Hero Launchpad Card Hover & Tilt ---------- */
+  const launchpadCard = $('#launchpad-card');
+  const floatBadges = $$('.float-badge');
+  const launchpadTip = $('#launchpad-tip');
+  const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (launchpadCard && hasFinePointer) {
+    launchpadCard.addEventListener('mousemove', (e) => {
+      const rect = launchpadCard.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      launchpadCard.style.transform = `rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg)`;
     });
-    if (!withDate) return `${timeStr} IST`;
-    const dateStr = now.toLocaleDateString('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
+
+    launchpadCard.addEventListener('mouseleave', () => {
+      launchpadCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
     });
-    return `${dateStr} · ${timeStr} IST`;
   }
 
-  function makeShortHash(seedText) {
-    let h = 2166136261;
-    for (let i = 0; i < seedText.length; i++) {
-      h ^= seedText.charCodeAt(i);
-      h = Math.imul(h, 16777619);
+  floatBadges.forEach((badge) => {
+    const highlight = () => {
+      floatBadges.forEach((b) => b.classList.remove('is-highlighted'));
+      badge.classList.add('is-highlighted');
+      if (launchpadTip) {
+        launchpadTip.textContent = badge.dataset.tip || '';
+      }
+    };
+    badge.addEventListener('mouseenter', highlight);
+    badge.addEventListener('click', highlight);
+  });
+
+  /* ---------- 2. "How Can VichaarLok Help You?" Switcher ---------- */
+  const pathways = {
+    idea: [
+      {
+        title: 'Protect Your Idea First',
+        desc: 'Follow our easy patent guide and keep your secret project details behind a digital privacy agreement.'
+      },
+      {
+        title: 'Find Free Government Grants',
+        desc: 'Answer 3 quick questions to discover Indian student schemes that can fund your project without taking ownership.'
+      },
+      {
+        title: 'Build With a Safe Team',
+        desc: 'Match with trustworthy student teammates and sign a fair agreement so everyone knows their role.'
+      }
+    ],
+    team: [
+      {
+        title: 'Pick Skills You Love',
+        desc: 'Share whether you build websites, design posters, edit videos, or talk to customers.'
+      },
+      {
+        title: 'Meet Serious Student Founders',
+        desc: 'Match with verified students from other schools and colleges who are actively building real projects.'
+      },
+      {
+        title: 'Lock In a Fair Agreement',
+        desc: 'Agree clearly on your role and ownership share before starting so nobody gets cheated later.'
+      }
+    ],
+    earn: [
+      {
+        title: 'Choose a 30-Day Student Project',
+        desc: 'Pick short, clear tasks from startups—like making a logo, testing an app, or building a landing page.'
+      },
+      {
+        title: 'Payment Is Held Safely Upfront',
+        desc: 'The startup deposits your payment before you start working, so you never have to chase anyone.'
+      },
+      {
+        title: 'Finish Work & Get Paid on Time',
+        desc: 'Submit your project after 30 days, receive your money right away, and earn 1-on-1 mentorship hours.'
+      }
+    ]
+  };
+
+  $$('.pathway-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.path;
+      $$('.pathway-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+
+      const steps = pathways[key];
+      if (!steps) return;
+      $('#road-title-1').textContent = steps[0].title;
+      $('#road-desc-1').textContent = steps[0].desc;
+      $('#road-title-2').textContent = steps[1].title;
+      $('#road-desc-2').textContent = steps[1].desc;
+      $('#road-title-3').textContent = steps[2].title;
+      $('#road-desc-3').textContent = steps[2].desc;
+    });
+  });
+
+  /* ---------- 3. Friendly Interactive Feature Demos & Early Access Modal ---------- */
+  const modalBackdrop = $('#modal-backdrop');
+  const modalTag = $('#modal-tag');
+  const modalTitle = $('#modal-title');
+  const modalBody = $('#modal-body');
+  const modalCloseBtn = $('#modal-close');
+
+  function closeModal() {
+    if (!modalBackdrop) return;
+    modalBackdrop.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function openModal(kind) {
+    if (!modalBackdrop || !modalBody) return;
+
+    if (kind === 'pitch') {
+      modalTag.textContent = 'FEATURE 01 // EASY DEMO';
+      modalTitle.textContent = 'Safe Investor Pitching';
+      modalBody.innerHTML = `
+        <p>Investors see your short summary first. Your private project numbers stay hidden until they sign a digital privacy agreement.</p>
+        <div class="demo-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <strong>Example: EcoBottle Student Project</strong>
+            <button id="demo-privacy-btn" class="btn btn-primary btn-sm" type="button">Sign Digital Privacy Agreement →</button>
+          </div>
+          <div id="demo-secret-box" class="demo-metrics is-hidden-secret">
+            <div class="metric-pill"><span>Monthly Sales</span><strong>₹42,000 / month</strong></div>
+            <div class="metric-pill"><span>Design &amp; Patent ID</span><strong>Application #2026-8412</strong></div>
+          </div>
+          <p id="demo-privacy-note" style="font-size:14px;color:rgba(10,7,8,0.72);">Hidden right now so nobody can copy your secret details.</p>
+        </div>
+      `;
+      let signed = false;
+      $('#demo-privacy-btn').addEventListener('click', (e) => {
+        signed = !signed;
+        $('#demo-secret-box').classList.toggle('is-hidden-secret', !signed);
+        e.currentTarget.textContent = signed ? 'Hide Secret Details Again' : 'Sign Digital Privacy Agreement →';
+        $('#demo-privacy-note').textContent = signed
+          ? 'Agreement Signed ✓ — Now the investor can safely view your private details.'
+          : 'Hidden right now so nobody can copy your secret details.';
+      });
+    } else if (kind === 'team') {
+      modalTag.textContent = 'FEATURE 02 // EASY DEMO';
+      modalTitle.textContent = 'Find Teammates & Fair Agreements';
+      modalBody.innerHTML = `
+        <p>Move the slider to decide how two student teammates share ownership, and see a clear written agreement immediately.</p>
+        <div class="demo-box">
+          <div style="display:flex;justify-content:space-between;font-weight:700;">
+            <span>Teammate 1 (Builder): <strong id="t1-pct">50%</strong></span>
+            <span>Teammate 2 (Marketing): <strong id="t2-pct">50%</strong></span>
+          </div>
+          <input id="team-split-slider" class="demo-slider" type="range" min="10" max="90" step="5" value="50" aria-label="Ownership split slider" />
+          <div id="team-agreement-box" class="demo-receipt">
+            <strong>Simple Team Agreement ✓</strong><br />
+            Teammate 1 owns <strong>50%</strong> (Product &amp; Tech) • Teammate 2 owns <strong>50%</strong> (Design &amp; Marketing)<br />
+            Includes parent/guardian approval option for school students.
+          </div>
+        </div>
+      `;
+      $('#team-split-slider').addEventListener('input', (e) => {
+        const a = Number(e.target.value);
+        const b = 100 - a;
+        $('#t1-pct').textContent = `${a}%`;
+        $('#t2-pct').textContent = `${b}%`;
+        $('#team-agreement-box').innerHTML = `
+          <strong>Simple Team Agreement ✓</strong><br />
+          Teammate 1 owns <strong>${a}%</strong> (Product &amp; Tech) • Teammate 2 owns <strong>${b}%</strong> (Design &amp; Marketing)<br />
+          Includes parent/guardian approval option for school students.
+        `;
+      });
+    } else if (kind === 'gigs') {
+      modalTag.textContent = 'FEATURE 03 // EASY DEMO';
+      modalTitle.textContent = 'Paid 30-Day Student Gigs';
+      modalBody.innerHTML = `
+        <p>Click each step below to see how we make sure students always get paid on time for 30-day projects.</p>
+        <div class="demo-box">
+          <div class="step-buttons">
+            <button class="step-tab-btn is-active" data-gig="1" type="button">1. Money Held</button>
+            <button class="step-tab-btn" data-gig="2" type="button">2. Work Done</button>
+            <button class="step-tab-btn" data-gig="3" type="button">3. Paid ✓</button>
+          </div>
+          <div class="progress-bar-bg"><div id="gig-bar" class="progress-bar-fill" style="width:33.33%"></div></div>
+          <p id="gig-note" class="demo-receipt"><strong>Step 1 — ₹3,000 Held Safely:</strong> The startup deposits your payment before you begin, so you know the money is real.</p>
+        </div>
+      `;
+      const gigNotes = {
+        1: ['33.33%', '<strong>Step 1 — ₹3,000 Held Safely:</strong> The startup deposits your payment before you begin, so you know the money is real.'],
+        2: ['66.66%', '<strong>Step 2 — 30-Day Project Submitted:</strong> You upload your finished poster, website, or research inside VichaarLok.'],
+        3: ['100%', '<strong>Step 3 — Paid on Time ✓:</strong> Your ₹3,000 is released straight to you (or your parent’s account) along with a project certificate.']
+      };
+      $$('.step-tab-btn', modalBody).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $$('.step-tab-btn', modalBody).forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          const [w, html] = gigNotes[btn.dataset.gig];
+          $('#gig-bar').style.width = w;
+          $('#gig-note').innerHTML = html;
+        });
+      });
+    } else if (kind === 'grants') {
+      modalTag.textContent = 'FEATURE 04 // EASY DEMO';
+      modalTitle.textContent = 'Free Government Grant Finder';
+      modalBody.innerHTML = `
+        <p>Many Indian government programs give free funding to student ideas without taking away any ownership of your startup.</p>
+        <div class="demo-box">
+          <p><strong>Examples included:</strong> SISFS, NIDHI-PRAYAS, Atal Student Innovator Program, State Student Grants, and PM Mudra.</p>
+          <button id="go-grants-btn" class="btn btn-primary" type="button">Open Grant Finder Below →</button>
+        </div>
+      `;
+      $('#go-grants-btn').addEventListener('click', () => {
+        closeModal();
+        $('#grant-finder')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    } else if (kind === 'swap') {
+      modalTag.textContent = 'FEATURE 05 // EASY DEMO';
+      modalTitle.textContent = '1-on-1 Skill Swap & Mentorship';
+      modalBody.innerHTML = `
+        <p>No budget? Trade 1 hour of something you are good at for 1 hour of help you need.</p>
+        <div class="demo-box">
+          <label class="field-group">
+            <span>Hours you want to help another student: <strong id="swap-hrs-lbl">1 hour</strong></span>
+            <input id="swap-slider" class="demo-slider" type="range" min="1" max="4" step="1" value="1" />
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <select id="swap-give" class="form-input" aria-label="Skill you give">
+              <option>Poster &amp; Slide Design</option>
+              <option>Website Coding</option>
+              <option>Video Editing</option>
+            </select>
+            <select id="swap-get" class="form-input" aria-label="Help you receive">
+              <option>Pitch Practice</option>
+              <option>Coding Help</option>
+              <option>Grant Form Review</option>
+            </select>
+          </div>
+          <p id="swap-preview" class="demo-receipt">Help for <strong>1 hour</strong> with <em>Poster &amp; Slide Design</em> → Get <strong>1 hour</strong> of <em>Pitch Practice</em> free!</p>
+        </div>
+      `;
+      const refreshSwap = () => {
+        const h = $('#swap-slider').value;
+        const unit = h === '1' ? 'hour' : 'hours';
+        $('#swap-hrs-lbl').textContent = `${h} ${unit}`;
+        $('#swap-preview').innerHTML = `Help for <strong>${h} ${unit}</strong> with <em>${$('#swap-give').value}</em> → Get <strong>${h} ${unit}</strong> of <em>${$('#swap-get').value}</em> free!`;
+      };
+      $('#swap-slider').addEventListener('input', refreshSwap);
+      $('#swap-give').addEventListener('change', refreshSwap);
+      $('#swap-get').addEventListener('change', refreshSwap);
+    } else if (kind === 'patent') {
+      modalTag.textContent = 'FEATURE 06 // EASY DEMO';
+      modalTitle.textContent = 'Protect Your Idea (Patent Help)';
+      modalBody.innerHTML = `
+        <p>Click through the simple 12-month steps to see how students protect an invention before showing it to the world.</p>
+        <div class="demo-box">
+          <div class="timeline-tabs">
+            <button class="step-tab-btn is-active" data-m="0" type="button">Start</button>
+            <button class="step-tab-btn" data-m="1" type="button">Month 1</button>
+            <button class="step-tab-btn" data-m="6" type="button">Month 6</button>
+            <button class="step-tab-btn" data-m="12" type="button">Month 12</button>
+          </div>
+          <p id="patent-note" class="demo-receipt"><strong>Start — Quick Check:</strong> We check if a similar idea already exists so you don't waste time or money.</p>
+        </div>
+      `;
+      const patentSteps = {
+        0: '<strong>Start — Quick Check:</strong> We check if a similar idea already exists so you don\'t waste time or money.',
+        1: '<strong>Month 1 — Basic Patent Filed:</strong> File a simple 12-month basic patent to reserve your ownership date right away.',
+        6: '<strong>Month 6 — Share Safely:</strong> Enter competitions and show investors while your idea carries "Patent Pending" protection.',
+        12: '<strong>Month 12 — Full Protection:</strong> Connect with a government-approved patent lawyer at low student fees to finalize everything.'
+      };
+      $$('.step-tab-btn', modalBody).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $$('.step-tab-btn', modalBody).forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          $('#patent-note').innerHTML = patentSteps[btn.dataset.m];
+        });
+      });
+    } else if (kind === 'join') {
+      modalTag.textContent = 'EARLY ACCESS // VICHAARLOK BY SIXGEN';
+      modalTitle.textContent = 'Join VichaarLok Early Access';
+      modalBody.innerHTML = `
+        <p>Enter your name and email below. We will send your early-access invite as soon as the next student cohort opens.</p>
+        <form id="modal-join-form" class="modal-form">
+          <label class="field-group">
+            <span>Your Name</span>
+            <input id="m-name" class="form-input" type="text" placeholder="e.g. Rohan (Class 11)" required />
+          </label>
+          <label class="field-group">
+            <span>Your Email</span>
+            <input id="m-email" class="form-input" type="email" placeholder="you@example.com" required />
+          </label>
+          <button class="btn btn-primary" type="submit">Join VichaarLok →</button>
+        </form>
+        <p id="modal-join-msg" class="copy-feedback" aria-live="polite"></p>
+      `;
+      $('#modal-join-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = $('#m-name').value.trim();
+        const email = $('#m-email').value.trim();
+        $('#modal-join-msg').textContent = `Welcome aboard, ${name}! We saved your spot for ${email}.`;
+        e.target.reset();
+      });
     }
-    return (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+
+    modalBackdrop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    modalCloseBtn?.focus();
   }
 
-  let toastTimer = null;
-  function showToast(msg) {
-    const toast = $('#os-toast');
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.classList.add('is-visible');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('is-visible');
-    }, 2400);
+  $$('.feature-card').forEach((card) => {
+    card.addEventListener('click', () => openModal(card.dataset.demo));
+  });
+
+  $('#header-join-btn')?.addEventListener('click', () => openModal('join'));
+  modalCloseBtn?.addEventListener('click', closeModal);
+  modalBackdrop?.addEventListener('click', (e) => {
+    if (e.target === modalBackdrop) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalBackdrop && !modalBackdrop.hidden) {
+      closeModal();
+    }
+  });
+
+  /* ---------- 4. Simple Government Grant Finder ---------- */
+  const schemes = [
+    {
+      name: 'State Student & Youth Innovation Grants',
+      amount: '₹1 Lakh – ₹5 Lakhs (Free Grant)',
+      stages: ['Just an Idea', 'Built a Working Sample', 'Already Earning'],
+      money: ['Under ₹2 Lakhs', '₹2 Lakhs – ₹10 Lakhs'],
+      studentFriendly: true,
+      desc: 'Gives free funding to school and college students with new ideas—no company registration needed at the start.'
+    },
+    {
+      name: 'Atal Student Innovator Program',
+      amount: '₹50,000 – ₹2 Lakhs (Free Grant)',
+      stages: ['Just an Idea', 'Built a Working Sample'],
+      money: ['Under ₹2 Lakhs'],
+      studentFriendly: true,
+      desc: 'Made specially for Class 9–12 and school tinkerers building useful science or tech projects.'
+    },
+    {
+      name: 'NIDHI-PRAYAS (Govt. of India)',
+      amount: 'Up to ₹10 Lakhs (Free Grant)',
+      stages: ['Just an Idea', 'Built a Working Sample'],
+      money: ['Under ₹2 Lakhs', '₹2 Lakhs – ₹10 Lakhs'],
+      studentFriendly: true,
+      desc: 'Helps young inventors turn a drawing or idea into a working physical product through a college incubator.'
+    },
+    {
+      name: 'Startup India Seed Fund Scheme (SISFS)',
+      amount: 'Up to ₹20 Lakhs (Grant)',
+      stages: ['Built a Working Sample', 'Already Earning'],
+      money: ['₹2 Lakhs – ₹10 Lakhs', '₹10 Lakhs – ₹50 Lakhs'],
+      studentFriendly: true,
+      desc: 'Funds early startups to test and launch their product (school students under 18 apply with a parent or adult partner).'
+    },
+    {
+      name: 'PM Mudra Yojana',
+      amount: '₹50,000 – ₹5 Lakhs (Easy Business Loan)',
+      stages: ['Built a Working Sample', 'Already Earning'],
+      money: ['Under ₹2 Lakhs', '₹2 Lakhs – ₹10 Lakhs'],
+      studentFriendly: false,
+      desc: 'Low-interest support for small businesses already making sales (students under 18 apply through an adult co-applicant).'
+    }
+  ];
+
+  const grantState = {
+    stage: 'Just an Idea',
+    money: 'Under ₹2 Lakhs',
+    student: true
+  };
+
+  let currentGrants = [];
+
+  function updateGrantFinder() {
+    const scored = schemes.map((s) => {
+      let points = 0;
+      if (s.stages.includes(grantState.stage)) points += 2;
+      if (s.money.includes(grantState.money)) points += 2;
+      if (grantState.student && s.studentFriendly) points += 1;
+      return { ...s, points };
+    });
+
+    currentGrants = scored.filter((s) => s.points >= 3).sort((a, b) => b.points - a.points);
+    if (!currentGrants.length) {
+      currentGrants = scored.sort((a, b) => b.points - a.points).slice(0, 2);
+    }
+
+    $('#grant-count-title').textContent = `${currentGrants.length} Matching Scheme${currentGrants.length === 1 ? '' : 's'} Found`;
+    $('#grant-list').innerHTML = currentGrants
+      .map((g) => {
+        const tag = grantState.student
+          ? g.studentFriendly
+            ? ' • Great for students'
+            : ' • Needs parent/adult co-applicant'
+          : '';
+        return `<li><strong>${g.name} (${g.amount}):</strong> <span>${g.desc}${tag}</span></li>`;
+      })
+      .join('');
   }
 
-  async function copyText(text, successMsg) {
+  $$('.choice-grid').forEach((grid) => {
+    const key = grid.dataset.choice;
+    grid.querySelectorAll('.choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        grid.querySelectorAll('.choice-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        grantState[key] = btn.dataset.val;
+        updateGrantFinder();
+      });
+    });
+  });
+
+  $('#student-toggle')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    grantState.student = !grantState.student;
+    btn.classList.toggle('is-on', grantState.student);
+    btn.setAttribute('aria-checked', String(grantState.student));
+    updateGrantFinder();
+  });
+
+  $('#copy-grants-btn')?.addEventListener('click', async () => {
+    const feedback = $('#copy-feedback');
+    const summary = [
+      'My VichaarLok Government Grant Result',
+      `Project Stage: ${grantState.stage} | Money Needed: ${grantState.money} | Student: ${grantState.student ? 'Yes' : 'No'}`,
+      ...currentGrants.map((g, i) => `${i + 1}. ${g.name} (${g.amount}) — ${g.desc}`)
+    ].join('\n');
+
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(summary);
       } else {
         const ta = document.createElement('textarea');
-        ta.value = text;
+        ta.value = summary;
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
@@ -64,909 +449,27 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
-      showToast(successMsg);
+      if (feedback) feedback.textContent = 'Copied your matching grants! Paste them anywhere to save.';
     } catch {
-      showToast('Copy failed — select text manually');
+      if (feedback) feedback.textContent = 'Could not copy automatically — please select and copy the list above.';
     }
-  }
-
-  /* ---------- 1. Boot Sequence ---------- */
-  const bootScreen = $('#boot-screen');
-  const bootBar = $('#boot-progress-bar');
-  const bootSkipBtn = $('#boot-skip-btn');
-  let bootDone = false;
-
-  function dismissBoot() {
-    if (bootDone) return;
-    bootDone = true;
-    bootBar.style.width = '100%';
-    bootScreen.classList.add('is-hidden');
-  }
-
-  if (bootScreen && bootBar) {
-    const start = performance.now();
-    const duration = 1500;
-    function tickBoot(now) {
-      if (bootDone) return;
-      const pct = Math.min(100, ((now - start) / duration) * 100);
-      bootBar.style.width = `${pct.toFixed(1)}%`;
-      if (pct < 100) {
-        requestAnimationFrame(tickBoot);
-      } else {
-        setTimeout(dismissBoot, 160);
-      }
-    }
-    requestAnimationFrame(tickBoot);
-    bootSkipBtn?.addEventListener('click', dismissBoot);
-  }
-
-  /* ---------- 2. Live IST Clock ---------- */
-  const clockEl = $('#ist-time');
-  function updateClock() {
-    if (clockEl) clockEl.textContent = getISTTimestamp(false);
-  }
-  updateClock();
-  setInterval(updateClock, 1000);
-
-  /* ---------- 3. Window Manager (Drag, Focus, Dock, Reset) ---------- */
-  const windows = $$('.os-window');
-  const dockItems = $$('.dock-item');
-  let topZ = 30;
-
-  const defaultPositions = {
-    'win-hero': { xRatio: 0.5, y: 38, centered: true },
-    'win-pitch': { x: 130, y: 34 },
-    'win-contracts': { x: 185, y: 64 },
-    'win-escrow': { x: 240, y: 94 },
-    'win-grants': { x: 155, y: 42 },
-    'win-timebank': { x: 270, y: 74 },
-    'win-ip': { x: 215, y: 108 },
-    'win-sixgen': { x: 170, y: 52 }
-  };
-
-  function isDesktopSpatial() {
-    return window.innerWidth > 900 && !document.body.classList.contains('view-classic');
-  }
-
-  function clampWindowPosition(win, x, y) {
-    const ws = $('#workspace');
-    const wsWidth = ws ? ws.clientWidth : window.innerWidth;
-    const winW = win.offsetWidth || 600;
-    const maxX = Math.max(12, wsWidth - winW - 12);
-    const maxY = Math.max(12, window.innerHeight - 210);
-    return {
-      x: Math.min(Math.max(12, x), maxX),
-      y: Math.min(Math.max(12, y), maxY)
-    };
-  }
-
-  function positionWindow(win, customX, customY) {
-    if (!isDesktopSpatial()) return;
-    const cfg = defaultPositions[win.id] || { x: 160, y: 50 };
-    const ws = $('#workspace');
-    const wsWidth = ws ? ws.clientWidth : window.innerWidth;
-    let x = customX;
-    let y = customY;
-
-    if (x === undefined || y === undefined) {
-      if (cfg.centered) {
-        const w = Math.min(610, wsWidth - 32);
-        x = (wsWidth - w) / 2;
-        y = cfg.y;
-      } else {
-        x = cfg.x;
-        y = cfg.y;
-      }
-    }
-
-    const clamped = clampWindowPosition(win, x, y);
-    win.style.left = `${Math.round(clamped.x)}px`;
-    win.style.top = `${Math.round(clamped.y)}px`;
-    win.dataset.positioned = '1';
-  }
-
-  function syncDockState() {
-    dockItems.forEach((btn) => {
-      const target = document.getElementById(btn.dataset.win);
-      if (!target) return;
-      const open = target.classList.contains('is-open');
-      btn.classList.toggle('is-open', open);
-    });
-  }
-
-  function focusWindow(win) {
-    if (!win) return;
-    windows.forEach((w) => w.classList.remove('is-focused'));
-    topZ += 1;
-    win.style.zIndex = String(topZ);
-    win.classList.add('is-focused');
-  }
-
-  function openWindow(winId) {
-    const win = document.getElementById(winId);
-    if (!win) return;
-    win.classList.add('is-open');
-    win.classList.remove('is-minimized');
-    if (!win.dataset.positioned) {
-      positionWindow(win);
-    }
-    focusWindow(win);
-    syncDockState();
-    if (!isDesktopSpatial()) {
-      win.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }
-
-  function closeWindow(win) {
-    if (!win) return;
-    win.classList.remove('is-open', 'is-minimized', 'is-expanded', 'is-focused');
-    syncDockState();
-    const remaining = windows.filter(
-      (w) => w.classList.contains('is-open') && !w.classList.contains('is-minimized')
-    );
-    if (remaining.length) {
-      remaining.sort((a, b) => Number(b.style.zIndex || 0) - Number(a.style.zIndex || 0));
-      focusWindow(remaining[0]);
-    }
-  }
-
-  function toggleMinimize(win) {
-    if (!win) return;
-    const isMin = win.classList.toggle('is-minimized');
-    if (!isMin) {
-      focusWindow(win);
-    } else {
-      win.classList.remove('is-focused');
-    }
-    syncDockState();
-  }
-
-  function toggleExpand(win) {
-    if (!win) return;
-    win.classList.toggle('is-expanded');
-    focusWindow(win);
-  }
-
-  // Initialize Hero Window position
-  const heroWin = $('#win-hero');
-  if (heroWin) {
-    positionWindow(heroWin);
-    focusWindow(heroWin);
-  }
-  syncDockState();
-
-  // Window control dots & click-to-focus
-  windows.forEach((win) => {
-    win.addEventListener('mousedown', () => focusWindow(win));
-    win.addEventListener('touchstart', () => focusWindow(win), { passive: true });
-
-    win.querySelectorAll('.win-dot').forEach((dot) => {
-      dot.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const action = dot.dataset.action;
-        if (action === 'close') closeWindow(win);
-        if (action === 'minimize') toggleMinimize(win);
-        if (action === 'expand') toggleExpand(win);
-      });
-    });
-
-    // Dragging via title bar
-    const handle = win.querySelector('[data-drag-handle]');
-    if (handle) {
-      let dragging = false;
-      let startX = 0;
-      let startY = 0;
-      let origLeft = 0;
-      let origTop = 0;
-
-      handle.addEventListener('mousedown', (e) => {
-        if (e.target.closest('.win-dot') || !isDesktopSpatial() || win.classList.contains('is-expanded')) {
-          return;
-        }
-        dragging = true;
-        focusWindow(win);
-        win.classList.add('is-dragging');
-        startX = e.clientX;
-        startY = e.clientY;
-        origLeft = parseFloat(win.style.left) || win.offsetLeft;
-        origTop = parseFloat(win.style.top) || win.offsetTop;
-        e.preventDefault();
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        const clamped = clampWindowPosition(win, origLeft + dx, origTop + dy);
-        win.style.left = `${Math.round(clamped.x)}px`;
-        win.style.top = `${Math.round(clamped.y)}px`;
-      });
-
-      window.addEventListener('mouseup', () => {
-        if (!dragging) return;
-        dragging = false;
-        win.classList.remove('is-dragging');
-      });
-    }
+    setTimeout(() => {
+      if (feedback) feedback.textContent = '';
+    }, 2800);
   });
 
-  // Dock button interactions
-  dockItems.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const winId = btn.dataset.win;
-      const win = document.getElementById(winId);
-      if (!win) return;
+  updateGrantFinder();
 
-      if (!win.classList.contains('is-open')) {
-        openWindow(winId);
-      } else if (win.classList.contains('is-minimized')) {
-        win.classList.remove('is-minimized');
-        focusWindow(win);
-      } else if (win.classList.contains('is-focused') && isDesktopSpatial()) {
-        toggleMinimize(win);
-      } else {
-        focusWindow(win);
-      }
-      syncDockState();
-    });
-  });
-
-  // Desktop shortcuts & HUD widgets
-  $$('.shortcut-icon').forEach((sc) => {
-    sc.addEventListener('click', () => openWindow(sc.dataset.open));
-  });
-
-  $$('.hud-widget').forEach((widget) => {
-    widget.addEventListener('click', () => openWindow(widget.dataset.targetWin));
-  });
-
-  $('#brand-home-btn')?.addEventListener('click', () => openWindow('win-hero'));
-
-  // Hero action buttons
-  $('#launch-pillars-btn')?.addEventListener('click', () => {
-    const pillarIds = ['win-pitch', 'win-contracts', 'win-escrow', 'win-grants', 'win-timebank', 'win-ip'];
-    const baseX = Math.max(125, Math.round((window.innerWidth - 650) / 2) - 70);
-    pillarIds.forEach((id, idx) => {
-      const w = document.getElementById(id);
-      if (!w) return;
-      w.classList.add('is-open');
-      w.classList.remove('is-minimized', 'is-expanded');
-      if (isDesktopSpatial()) {
-        positionWindow(w, baseX + idx * 32, 24 + idx * 24);
-      }
-      focusWindow(w);
-    });
-    syncDockState();
-    showToast('All 6 VichaarLok Pillars launched');
-  });
-
-  $('#open-grants-hero-btn')?.addEventListener('click', () => {
-    openWindow('win-grants');
-  });
-
-  // Reset Workspace button
-  $('#reset-workspace-btn')?.addEventListener('click', () => {
-    let openWins = windows.filter((w) => w.classList.contains('is-open'));
-    if (!openWins.length) {
-      openWindow('win-hero');
-      openWins = [heroWin];
-    }
-    openWins.forEach((w, idx) => {
-      w.classList.remove('is-minimized', 'is-expanded');
-      if (w.id === 'win-hero' && openWins.length === 1) {
-        positionWindow(w);
-      } else {
-        positionWindow(w, 130 + idx * 34, 24 + idx * 26);
-      }
-      focusWindow(w);
-    });
-    syncDockState();
-    showToast('Workspace arranged neatly');
-  });
-
-  // Re-clamp windows on resize
-  window.addEventListener('resize', () => {
-    if (!isDesktopSpatial()) return;
-    windows.forEach((w) => {
-      if (w.classList.contains('is-open') && w.dataset.positioned) {
-        const curX = parseFloat(w.style.left) || 120;
-        const curY = parseFloat(w.style.top) || 30;
-        positionWindow(w, curX, curY);
-      }
-    });
-  });
-
-  /* ---------- 4. Founder Mode Switcher ---------- */
-  const modeMeta = {
-    idea: 'IDEA MODE // Grant Eligibility + IP Lock-In Ready',
-    cofounder: 'CO-FOUNDER MODE // Equity Split + NDA Vault Active',
-    gig: 'PAID GIG MODE // ₹2,500 Escrow + Time-Bank Live'
-  };
-
-  function setFounderMode(mode) {
-    document.body.classList.remove('mode-idea', 'mode-cofounder', 'mode-gig');
-    document.body.classList.add(`mode-${mode}`);
-
-    $$('.mode-btn').forEach((btn) => {
-      const active = btn.dataset.mode === mode;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', String(active));
-    });
-
-    const ticker = $('#live-ticker-text');
-    if (ticker) ticker.textContent = modeMeta[mode] || modeMeta.idea;
-
-    $$('.hud-widget, .dock-item').forEach((el) => {
-      const modes = (el.dataset.modes || '').split(/\s+/);
-      el.classList.toggle('is-mode-highlight', modes.includes(mode));
-    });
-  }
-
-  $$('.mode-btn').forEach((btn) => {
-    btn.addEventListener('click', () => setFounderMode(btn.dataset.mode));
-  });
-  setFounderMode('idea');
-
-  /* ---------- 5. View Mode Toggle (OS Desktop vs Classic Page) ---------- */
-  const viewToggleBtn = $('#view-toggle-btn');
-  const viewModeLabel = $('#view-mode-label');
-
-  viewToggleBtn?.addEventListener('click', () => {
-    const isClassic = document.body.classList.toggle('view-classic');
-    viewToggleBtn.setAttribute('aria-pressed', String(isClassic));
-    if (viewModeLabel) {
-      viewModeLabel.textContent = isClassic ? 'Classic Page' : 'OS Desktop';
-    }
-    showToast(isClassic ? 'Switched to Clean Scroll View' : 'Switched to VichaarLok OS Desktop');
-  });
-
-  /* ---------- 6. Pillar 1: Pitch Vault ---------- */
-  const pitches = {
-    kisan: {
-      name: 'KisanPulse AI',
-      tag: 'Soil spectroscopy + vernacular advisory for smallholders · Class 11–12 Team, Pune',
-      ask: 'ASK: ₹8L Pre-Seed',
-      problem: '42% fertilizer overuse from delayed lab soil testing.',
-      traction: '140 pilot farms · 92% retention over 2 crop cycles.',
-      financials: '₹68,400 MRR · 64% Gross Margin',
-      ip: 'App #202621048192 · 3 Founders (33.3% eq.)',
-      secret: 'Calibration dataset & hardware BOM unlocked for verified counterparty inspection.',
-      signed: false,
-      hash: '',
-      time: ''
-    },
-    braille: {
-      name: 'Sparsh Tactile',
-      tag: 'Refreshable 6-cell Braille slate under ₹4,500 · Class 11 Team, Bengaluru',
-      ask: 'ASK: ₹12L Seed Grant',
-      problem: 'Imported Braille displays cost ₹1.2L+, pricing out 96% of Indian students.',
-      traction: '18 school NGOs waitlisted · 24 hardware prototypes field-tested.',
-      financials: '₹1,45,000 Pre-Orders · BOM ₹2,180/unit',
-      ip: 'App #202641019804 · 2 Founders (50/50 eq.)',
-      secret: 'Piezo-actuator driver schematics & school MoU terms unlocked.',
-      signed: false,
-      hash: '',
-      time: ''
-    }
-  };
-
-  let activePitchKey = 'kisan';
-  let pitchViewFull = false;
-
-  function renderPitch() {
-    const p = pitches[activePitchKey];
-    $('#pitch-startup-name').textContent = p.name;
-    $('#pitch-startup-tag').textContent = p.tag;
-    $('#pitch-ask-badge').textContent = p.ask;
-    $('#pitch-problem').textContent = p.problem;
-    $('#pitch-traction').textContent = p.traction;
-    $('#pitch-financials').textContent = p.financials;
-    $('#pitch-ip').textContent = p.ip;
-    $('#pitch-secret-note').textContent = p.secret;
-
-    const zone = $('#pitch-protected-zone');
-    const toggle = $('#pitch-mode-toggle');
-    const badge = $('#pitch-status-badge');
-    const receipt = $('#nda-receipt');
-
-    const unlocked = pitchViewFull && p.signed;
-    zone.classList.toggle('is-locked', !unlocked);
-    toggle.classList.toggle('is-on', unlocked);
-    toggle.setAttribute('aria-checked', String(unlocked));
-    badge.textContent = unlocked ? 'FULL PITCH UNLOCKED' : 'TEASER LOCKED';
-
-    if (p.signed && unlocked) {
-      receipt.hidden = false;
-      $('#nda-hash-val').textContent = p.hash;
-      $('#nda-time-val').textContent = p.time;
-    } else {
-      receipt.hidden = true;
-    }
-  }
-
-  function signCurrentNDA() {
-    const p = pitches[activePitchKey];
-    if (!p.signed) {
-      const ts = getISTTimestamp(true);
-      p.signed = true;
-      p.time = ts;
-      p.hash = `VL-NDA-${makeShortHash(p.name + ts)}`;
-    }
-    pitchViewFull = true;
-    renderPitch();
-    showToast(`Digital NDA signed for ${p.name}`);
-  }
-
-  $$('.mini-tab[data-pitch]').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      $$('.mini-tab[data-pitch]').forEach((t) => t.classList.remove('is-active'));
-      tab.classList.add('is-active');
-      activePitchKey = tab.dataset.pitch;
-      pitchViewFull = pitches[activePitchKey].signed;
-      renderPitch();
-    });
-  });
-
-  $('#sign-nda-btn')?.addEventListener('click', signCurrentNDA);
-
-  $('#pitch-mode-toggle')?.addEventListener('click', () => {
-    const p = pitches[activePitchKey];
-    if (!pitchViewFull) {
-      if (!p.signed) {
-        signCurrentNDA();
-      } else {
-        pitchViewFull = true;
-        renderPitch();
-      }
-    } else {
-      pitchViewFull = false;
-      renderPitch();
-    }
-  });
-
-  renderPitch();
-
-  /* ---------- 7. Pillar 2: Team Matchmaker & Contracts ---------- */
-  const sliderA = $('#slider-founder-a');
-  const sliderB = $('#slider-founder-b');
-  const roleA = $('#founder-a-role');
-  const roleB = $('#founder-b-role');
-  const vestingCheck = $('#vesting-check');
-  const guardianCheck = $('#guardian-check');
-
-  function updateContractReceipt(source) {
-    let valA = Number(sliderA.value);
-    let valB = Number(sliderB.value);
-    if (source === 'a') {
-      valB = 100 - valA;
-      sliderB.value = String(valB);
-    } else if (source === 'b') {
-      valA = 100 - valB;
-      sliderA.value = String(valA);
-    }
-
-    $('#founder-a-pct').textContent = `${valA}%`;
-    $('#founder-b-pct').textContent = `${valB}%`;
-    $('#equity-bar-a').style.width = `${valA}%`;
-    $('#equity-bar-b').style.width = `${valB}%`;
-
-    const ts = getISTTimestamp(true);
-    const payload = `${valA}:${roleA.value}|${valB}:${roleB.value}|${vestingCheck.checked}|${guardianCheck.checked}`;
-    const receiptHash = `VL-PACT-${makeShortHash(payload)}`;
-
-    $('#contract-receipt-pre').textContent = [
-      `VICHAARLOK STUDENT FOUNDER PACT // ${receiptHash}`,
-      `TIMESTAMP  : ${ts} (New Delhi, IN)`,
-      `FOUNDER A  : ${valA}% Equity — ${roleA.value}`,
-      `FOUNDER B  : ${valB}% Equity — ${roleB.value}`,
-      `VESTING    : ${vestingCheck.checked ? '4-Year Standard / 1-Year Cliff' : 'Immediate Allocation (No Cliff)'}`,
-      `U-18 CLAUSE: ${guardianCheck.checked ? 'Parent/Guardian Co-Signatory Required' : 'Standard Adult Execution'}`,
-      `STATUS     : READY FOR DIGITAL COUNTER-SIGNATURE`
-    ].join('\n');
-  }
-
-  sliderA?.addEventListener('input', () => updateContractReceipt('a'));
-  sliderB?.addEventListener('input', () => updateContractReceipt('b'));
-  roleA?.addEventListener('change', () => updateContractReceipt());
-  roleB?.addEventListener('change', () => updateContractReceipt());
-  vestingCheck?.addEventListener('change', () => updateContractReceipt());
-  guardianCheck?.addEventListener('change', () => updateContractReceipt());
-
-  $('#copy-contract-btn')?.addEventListener('click', () => {
-    copyText($('#contract-receipt-pre').textContent, 'Digital Contract Receipt copied');
-  });
-
-  updateContractReceipt();
-
-  /* ---------- 8. Pillar 3: Micro-Internship Escrow ---------- */
-  const escrowStages = {
-    1: {
-      tag: 'STAGE 1 / 3',
-      ledger: 'LOCKED IN ESCROW',
-      progress: '33.33%',
-      headline: 'Stipend Secured: ₹2,500 Held Safely',
-      desc: 'Startup founder has deposited ₹2,500 into VichaarLok Escrow. Intern can now begin the 30-day sprint with guaranteed payout protection.'
-    },
-    2: {
-      tag: 'STAGE 2 / 3',
-      ledger: 'DELIVERABLE SUBMITTED',
-      progress: '66.66%',
-      headline: '30-Day Sprint Deliverables Uploaded',
-      desc: 'Student intern submitted PR #14 & Figma handoff inside workspace. 48-hour founder verification window is active before automatic release.'
-    },
-    3: {
-      tag: 'STAGE 3 / 3',
-      ledger: 'FUNDS RELEASED TO INTERN',
-      progress: '100%',
-      headline: '₹2,500 Released + Verified Proof-of-Work',
-      desc: 'Milestone approved! ₹2,500 transferred to student/guardian UPI and a cryptographically signed internship certificate issued.'
-    }
-  };
-
-  let currentEscrowStage = 1;
-
-  function renderEscrow(stage) {
-    currentEscrowStage = stage;
-    const data = escrowStages[stage];
-    $$('.escrow-step').forEach((btn) => {
-      btn.classList.toggle('is-active', Number(btn.dataset.stage) === stage);
-    });
-    $('#escrow-stage-tag').textContent = data.tag;
-    $('#escrow-ledger-status').textContent = data.ledger;
-    $('#escrow-progress').style.width = data.progress;
-    $('#escrow-headline').textContent = data.headline;
-    $('#escrow-desc').textContent = data.desc;
-
-    const advBtn = $('#escrow-advance-btn');
-    if (advBtn) {
-      advBtn.textContent = stage === 3 ? 'Cycle Complete (Restart)' : 'Advance to Next Stage';
-    }
-  }
-
-  $$('.escrow-step').forEach((btn) => {
-    btn.addEventListener('click', () => renderEscrow(Number(btn.dataset.stage)));
-  });
-
-  $('#escrow-advance-btn')?.addEventListener('click', () => {
-    const next = currentEscrowStage < 3 ? currentEscrowStage + 1 : 1;
-    renderEscrow(next);
-  });
-
-  $('#escrow-reset-btn')?.addEventListener('click', () => {
-    renderEscrow(1);
-    showToast('Escrow simulator reset to Stage 1');
-  });
-
-  renderEscrow(1);
-
-  /* ---------- 9. Pillar 4: Govt. Scheme Calculator (Flagship) ---------- */
-  const schemeCatalog = [
-    {
-      name: 'Startup India Seed Fund Scheme (SISFS)',
-      ticket: 'Up to ₹20L Grant / ₹50L Debt',
-      stages: ['Prototype', 'Early Revenue'],
-      funding: ['2L-10L', '10L-50L'],
-      sectors: ['DeepTech', 'Software', 'Impact', 'Commerce'],
-      u18Friendly: true,
-      note: 'Requires DPIIT-recognized entity via incubator; Under-18 teams apply with adult co-founder or guardian director.'
-    },
-    {
-      name: 'NIDHI-PRAYAS (DST)',
-      ticket: 'Up to ₹10L Prototype Grant',
-      stages: ['Idea', 'Prototype'],
-      funding: ['<2L', '2L-10L'],
-      sectors: ['DeepTech', 'Impact'],
-      u18Friendly: true,
-      note: 'Ideal for hardware/physical prototypes at university TBIs; open to student innovators with mentor endorsement.'
-    },
-    {
-      name: 'State Innovation & Student Youth Grants',
-      ticket: '₹1L – ₹5L Equity-Free Grant',
-      stages: ['Idea', 'Prototype', 'Early Revenue'],
-      funding: ['<2L', '2L-10L'],
-      sectors: ['DeepTech', 'Software', 'Impact', 'Commerce'],
-      u18Friendly: true,
-      note: 'Programs across Delhi, Karnataka & Maharashtra that fund school/college prototypes without requiring prior revenue.'
-    },
-    {
-      name: 'Atal Innovation / AIM Student Innovator Program',
-      ticket: '₹50K – ₹2L Micro-Grant + Lab Access',
-      stages: ['Idea', 'Prototype'],
-      funding: ['<2L'],
-      sectors: ['DeepTech', 'Software', 'Impact'],
-      u18Friendly: true,
-      note: 'Designed specifically for Class 9–12 & ATL student builders with zero company incorporation hurdle at Idea stage.'
-    },
-    {
-      name: 'PM Mudra Yojana (Shishu / Kishore)',
-      ticket: '₹50K – ₹5L Collateral-Free Loan',
-      stages: ['Prototype', 'Early Revenue'],
-      funding: ['<2L', '2L-10L'],
-      sectors: ['Commerce', 'Impact', 'Software'],
-      u18Friendly: false,
-      note: 'Working-capital debt for revenue-generating micro-businesses; Under-18 founders must apply via an 18+ co-applicant.'
-    },
-    {
-      name: 'MeitY TIDE 2.0 Incubation Grant',
-      ticket: '₹4L – ₹7L EiR / Prototype Support',
-      stages: ['Idea', 'Prototype'],
-      funding: ['2L-10L'],
-      sectors: ['Software', 'DeepTech'],
-      u18Friendly: true,
-      note: 'Supports ICT, AI, and SaaS entrepreneurs-in-residence hosted at MeitY-empanelled academic incubators.'
-    }
-  ];
-
-  const grantFilters = {
-    stage: 'Idea',
-    funding: '<2L',
-    sector: 'All',
-    u18: true
-  };
-
-  function evaluateSchemes() {
-    const scored = schemeCatalog.map((s) => {
-      let score = 40;
-      if (s.stages.includes(grantFilters.stage)) score += 26;
-      if (s.funding.includes(grantFilters.funding)) score += 22;
-      if (grantFilters.sector === 'All' || s.sectors.includes(grantFilters.sector)) score += 12;
-      if (grantFilters.u18 && !s.u18Friendly) score -= 22;
-      return { ...s, score: Math.min(99, Math.max(32, score)) };
-    });
-
-    const filtered = scored
-      .filter((s) => s.score >= 58)
-      .sort((a, b) => b.score - a.score);
-
-    const listEl = $('#grant-results-list');
-    const badgeEl = $('#grant-count-badge');
-    const noteEl = $('#grant-u18-note');
-
-    badgeEl.textContent = `${filtered.length} MATCHES`;
-    noteEl.textContent = grantFilters.u18
-      ? 'U-18 Filter Active: Prioritizing minor-friendly incubators & guardian co-sign routes.'
-      : 'Adult (18+) Mode: Showing all grant, incubation, and Mudra credit routes.';
-
-    listEl.innerHTML = filtered
-      .map(
-        (g) => `
-      <article class="grant-card">
-        <div class="grant-top">
-          <h3 class="grant-name">${g.name}</h3>
-          <span class="grant-match mono">${g.score}% MATCH</span>
-        </div>
-        <div class="grant-meta mono">
-          <span>${g.ticket}</span>
-          <span>·</span>
-          <span>${grantFilters.u18 ? (g.u18Friendly ? 'Student / U-18 Friendly' : 'Needs 18+ Co-Applicant') : 'Direct Eligibility'}</span>
-        </div>
-        <p class="grant-note">${g.note}</p>
-      </article>`
-      )
-      .join('');
-
-    return filtered;
-  }
-
-  $$('.seg-group').forEach((group) => {
-    const key = group.dataset.filter;
-    group.querySelectorAll('.seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        group.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        grantFilters[key] = btn.dataset.val;
-        evaluateSchemes();
-      });
-    });
-  });
-
-  $('#grant-sector-select')?.addEventListener('change', (e) => {
-    grantFilters.sector = e.target.value;
-    evaluateSchemes();
-  });
-
-  $('#u18-toggle')?.addEventListener('click', (e) => {
-    const btn = e.currentTarget;
-    grantFilters.u18 = !grantFilters.u18;
-    btn.classList.toggle('is-on', grantFilters.u18);
-    btn.setAttribute('aria-checked', String(grantFilters.u18));
-    evaluateSchemes();
-  });
-
-  $('#copy-grant-brief-btn')?.addEventListener('click', () => {
-    const matches = evaluateSchemes();
-    const lines = [
-      `VICHAARLOK GOVT. SCHEME ELIGIBILITY BRIEF (${getISTTimestamp(true)})`,
-      `Profile: Stage=${grantFilters.stage} | Need=${grantFilters.funding} | Sector=${grantFilters.sector} | Under-18=${grantFilters.u18 ? 'Yes' : 'No'}`,
-      `Top Matching Schemes (${matches.length}):`,
-      ...matches.map((m, i) => `${i + 1}. ${m.name} (${m.score}% match) — ${m.ticket}`)
-    ];
-    copyText(lines.join('\n'), 'Eligibility Brief copied to clipboard');
-  });
-
-  evaluateSchemes();
-
-  /* ---------- 10. Pillar 5: Time-Bank Mentorship ---------- */
-  let tcBalance = 4.0;
-  const offerSlider = $('#tb-offer-hours');
-  const redeemSelect = $('#tb-redeem-mentor');
-  const ledgerList = $('#tb-ledger-list');
-
-  function updateTimeBankDisplay() {
-    $('#tb-balance-val').textContent = tcBalance.toFixed(1);
-    $('#tb-balance-pill').textContent = `${tcBalance.toFixed(1)} TC`;
-  }
-
-  function addLedgerRow(label, deltaStr) {
-    const li = document.createElement('li');
-    const span = document.createElement('span');
-    span.textContent = label;
-    const strong = document.createElement('strong');
-    strong.textContent = deltaStr;
-    li.append(span, strong);
-    ledgerList.prepend(li);
-  }
-
-  offerSlider?.addEventListener('input', () => {
-    const hrs = offerSlider.value;
-    $('#tb-offer-hours-lbl').textContent = hrs;
-    $('#tb-offer-btn-hrs').textContent = hrs;
-    $('#tb-offer-btn-tc').textContent = hrs;
-  });
-
-  redeemSelect?.addEventListener('change', () => {
-    const [, cost] = redeemSelect.value.split('|');
-    $('#tb-redeem-btn').textContent = `Redeem ${cost} Time-Credit${cost === '1' ? '' : 's'}`;
-  });
-
-  $('#tb-offer-btn')?.addEventListener('click', () => {
-    const hrs = Number(offerSlider.value);
-    const skill = $('#tb-offer-skill').value;
-    tcBalance += hrs;
-    updateTimeBankDisplay();
-    addLedgerRow(`[OFFER] ${hrs}h ${skill}`, `+${hrs.toFixed(1)} TC`);
-    showToast(`Earned +${hrs} Time-Credits for ${skill}`);
-  });
-
-  $('#tb-redeem-btn')?.addEventListener('click', () => {
-    const [session, costStr] = redeemSelect.value.split('|');
-    const cost = Number(costStr);
-    if (tcBalance < cost) {
-      showToast(`Need ${cost} TC — offer a skill hour first`);
-      return;
-    }
-    tcBalance -= cost;
-    updateTimeBankDisplay();
-    addLedgerRow(`[REDEEM] ${session}`, `-${cost.toFixed(1)} TC`);
-    showToast(`Booked ${session} (-${cost} TC)`);
-  });
-
-  /* ---------- 11. Pillar 6: IP & Patent Help Desk ---------- */
-  const timelineNotes = {
-    0: 'Month 0: Run Indian Patent Office (InPASS) & Google Patents sweep before sharing prototypes publicly.',
-    1: 'Month 1: File Form 1 + Provisional Specification to lock priority date for 12 months while building.',
-    6: 'Month 6: Demo safely to investors & pilot customers under "Patent Pending" + Pitch Vault NDA.',
-    12: 'Month 12: Submit Complete Specification (Form 2) via SIPP-empanelled facilitator before deadline.'
-  };
-
-  $$('.tl-node').forEach((node) => {
-    node.addEventListener('click', () => {
-      $$('.tl-node').forEach((n) => n.classList.remove('is-active'));
-      node.classList.add('is-active');
-      $('#ip-timeline-desc').textContent = timelineNotes[node.dataset.tl] || '';
-    });
-  });
-
-  function updateIPChecklist() {
-    const boxes = $$('#ip-checklist input[type="checkbox"]');
-    const checked = boxes.filter((b) => b.checked).length;
-    const pct = Math.round((checked / boxes.length) * 100);
-    $('#ip-pct-text').textContent = `${pct}% Complete`;
-    $('#ip-progress-bar').style.width = `${pct}%`;
-    $('#ip-readiness-badge').textContent = pct === 100 ? 'SIPP READY' : `${pct}% READY`;
-  }
-
-  $$('#ip-checklist input[type="checkbox"]').forEach((box) => {
-    box.addEventListener('change', updateIPChecklist);
-  });
-  updateIPChecklist();
-
-  /* ---------- 12. Window 7: About SixGen & Waitlist ---------- */
-  const sixgenFounders = [
-    {
-      role: 'CLASS 11 // OS & SYSTEMS ARCHITECT',
-      quote: '“Student founders don’t need hype decks—they need clean contracts, locked escrow, and real timelines.”'
-    },
-    {
-      role: 'CLASS 11 // HEAD OF PRODUCT & UX',
-      quote: '“Every window in VichaarLok is built to feel tactile, calm, and legible—never cluttered like legacy portals.”'
-    },
-    {
-      role: 'CLASS 11 // LEGAL & ESCROW LEAD',
-      quote: '“Zero unpaid \'exposure\' sprints. Stipends lock before code ships, and co-founder splits stay transparent.”'
-    },
-    {
-      role: 'CLASS 11 // GRANTS & POLICY LEAD',
-      quote: '“SISFS and NIDHI-PRAYAS shouldn’t require a CA to decode. Our calculator translates them in 10 seconds.”'
-    },
-    {
-      role: 'CLASS 11 // GROWTH & TIME-BANK',
-      quote: '“When you have zero funding, your skills are currency. Two hours of frontend gets your pitch deck reviewed.”'
-    },
-    {
-      role: 'CLASS 11 // IP & RESEARCH LEAD',
-      quote: '“A provisional filing at Month 1 turns nervous teen builders into confident founders who can pitch openly.”'
-    }
-  ];
-
-  $$('.founder-chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      $$('.founder-chip').forEach((c) => c.classList.remove('is-active'));
-      chip.classList.add('is-active');
-      const data = sixgenFounders[Number(chip.dataset.founder)];
-      if (data) {
-        $('#spotlight-role').textContent = data.role;
-        $('#spotlight-quote').textContent = data.quote;
-      }
-    });
-  });
-
-  $('#sixgen-waitlist-form')?.addEventListener('submit', (e) => {
+  /* ---------- 5. Launch-Ready Footer Early Access Form ---------- */
+  $('#footer-signup-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const email = $('#sixgen-email').value.trim();
-    if (!email) return;
-    $('#sixgen-waitlist-msg').textContent = `WAITLIST LOCKED // ${email} · Cohort ID #SG-${makeShortHash(email).slice(0, 4)}`;
-    $('#sixgen-email').value = '';
-    showToast('Waitlist seat reserved with SixGen');
-  });
-
-  /* ---------- 13. Waitlist Modal & Global Keyboard Shortcuts ---------- */
-  const waitlistModal = $('#waitlist-modal');
-
-  function openWaitlistModal() {
-    waitlistModal.hidden = false;
-    $('#modal-name')?.focus();
-  }
-
-  function closeWaitlistModal() {
-    waitlistModal.hidden = true;
-  }
-
-  $('#open-waitlist-btn')?.addEventListener('click', openWaitlistModal);
-  $('#close-modal-dot')?.addEventListener('click', closeWaitlistModal);
-  $('#cancel-modal-btn')?.addEventListener('click', closeWaitlistModal);
-
-  waitlistModal?.addEventListener('click', (e) => {
-    if (e.target === waitlistModal) closeWaitlistModal();
-  });
-
-  $('#modal-waitlist-form')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const name = $('#modal-name').value.trim();
-    const email = $('#modal-email').value.trim();
-    const track = $('#modal-track').value;
+    const name = $('#footer-name').value.trim();
+    const email = $('#footer-email').value.trim();
+    const msg = $('#footer-signup-msg');
     if (!name || !email) return;
-    const token = makeShortHash(name + email).slice(0, 5);
-    $('#modal-feedback').textContent = `CONFIRMED // ${name} (${track}) · Pass #VL-${token}`;
-    showToast(`Welcome to VichaarLok, ${name}!`);
+    if (msg) {
+      msg.textContent = `Thank you, ${name}! We’ve reserved your early access spot for ${email}.`;
+    }
     e.target.reset();
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    if (!bootDone) {
-      dismissBoot();
-      return;
-    }
-    if (!waitlistModal.hidden) {
-      closeWaitlistModal();
-      return;
-    }
-    if (!document.body.classList.contains('view-classic')) {
-      const focused = $('.os-window.is-open.is-focused:not(.is-minimized)');
-      if (focused) {
-        closeWindow(focused);
-      }
-    }
   });
 })();

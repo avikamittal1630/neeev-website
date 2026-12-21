@@ -3,786 +3,423 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VichaarLok OS — Student Startup Launchpad by SixGen</title>
-  <meta name="description" content="VichaarLok OS by SixGen: Student startups, minus the delusion. Safe investor access, legal team contracts, escrow micro-internships, grant matching, and IP protection." />
+  <title>VichaarLok by SixGen — Turn Your Student Idea Into a Real Startup, Safely</title>
+  <meta name="description" content="Everything a young founder needs in one place: find trustworthy teammates, protect your idea, earn from 30-day student projects, and discover free government grants." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="mode-idea">
-  <!-- Boot Sequence Overlay -->
-  <div id="boot-screen" class="boot-screen" role="dialog" aria-label="VichaarLok OS Boot Sequence">
-    <div class="boot-card">
-      <div class="boot-meta">
-        <span class="mono boot-tag">SIXGEN KERNEL // CLASS 11 BUILD</span>
-        <span class="mono boot-ver">v1.0.4</span>
-      </div>
-      <h1 class="boot-title">VichaarLok OS v1.0 <span class="boot-slash">//</span> Booting SixGen Launchpad...</h1>
-      <p class="boot-sanskrit" lang="sa">उद्योगः खलु पुरुषस्य लक्षणम्</p>
-      <p class="boot-translation">Effort and enterprise truly define the builder.</p>
-
-      <div class="boot-progress-wrap" aria-hidden="true">
-        <div id="boot-progress-bar" class="boot-progress-bar"></div>
-      </div>
-      <div class="boot-logs mono" id="boot-logs">
-        <div>[0.00s] Initializing obsidian spatial workspace...</div>
-        <div>[0.45s] Mounting Pitch Vault, Escrow Ledger &amp; Scheme Engine...</div>
-        <div>[0.95s] Syncing IST clock &amp; SixGen founder nodes...</div>
-      </div>
-
-      <div class="boot-actions">
-        <button id="boot-skip-btn" class="btn btn-primary" type="button">Skip / Enter Workspace</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Top OS Menu Bar (Sticky) -->
-  <header class="os-topbar" role="banner">
-    <div class="topbar-left">
-      <button id="brand-home-btn" class="brand-cluster" type="button" title="Focus Hero Welcome Window">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="8" height="8" rx="1.5" />
-            <rect x="13" y="3" width="8" height="8" rx="1.5" />
-            <rect x="3" y="13" width="8" height="8" rx="1.5" />
-            <path d="M13 17h8M17 13v8" />
-          </svg>
-        </span>
-        <span class="brand-text">
-          <strong class="brand-name">VichaarLok</strong>
+<body>
+  <!-- Sticky Navigation Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="VichaarLok Home">
+        <span class="brand-mark" aria-hidden="true">V</span>
+        <span class="brand-stack">
+          <span class="brand-name">VichaarLok</span>
           <span class="brand-sub">by SixGen</span>
         </span>
-      </button>
-      <span class="sanskrit-pill" lang="sa" title="Effort is truly the mark of the builder">उद्योगः खलु पुरुषस्य लक्षणम्</span>
-    </div>
+      </a>
 
-    <div class="topbar-center">
-      <div class="mode-switcher" role="tablist" aria-label="Founder Mode Switcher">
-        <button class="mode-btn is-active" data-mode="idea" role="tab" aria-selected="true" type="button">Idea Mode</button>
-        <button class="mode-btn" data-mode="cofounder" role="tab" aria-selected="false" type="button">Co-Founder Mode</button>
-        <button class="mode-btn" data-mode="gig" role="tab" aria-selected="false" type="button">Paid Gig Mode</button>
-      </div>
-      <div class="status-ticker mono" aria-live="polite">
-        <span class="ticker-dot" aria-hidden="true"></span>
-        <span id="live-ticker-text">IDEA MODE // Grant Eligibility + IP Lock-In Ready</span>
-      </div>
-    </div>
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#core-features" class="nav-link">6 Features</a>
+        <a href="#grant-finder" class="nav-link">Free Grants</a>
+        <a href="#meet-sixgen" class="nav-link">Meet SixGen</a>
+      </nav>
 
-    <div class="topbar-right">
-      <div class="ist-clock mono" title="Indian Standard Time">
-        <span class="clock-city">New Delhi, IN</span>
-        <span id="ist-time">--:--:-- IST</span>
-      </div>
-      <button id="view-toggle-btn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false">
-        <span class="view-label-prefix">View Mode:</span>
-        <span id="view-mode-label">OS Desktop</span>
+      <button id="header-join-btn" class="btn btn-primary btn-pill" type="button">
+        Join Early Access <span class="arrow-shift" aria-hidden="true">→</span>
       </button>
-      <button id="open-waitlist-btn" class="btn btn-primary btn-sm" type="button">Join Waitlist</button>
     </div>
   </header>
 
-  <!-- Main Workspace / Spatial Canvas -->
-  <main id="workspace" class="workspace-canvas" aria-label="VichaarLok OS Interactive Workspace">
-    <!-- Subtle Ambient Desktop Shortcuts & Mode-Reactive Widgets (Hidden in Classic View) -->
-    <aside class="desktop-hud" aria-label="Live Workspace Telemetry">
-      <div class="hud-widget" data-modes="idea" data-target-win="win-grants">
-        <div class="hud-head">
-          <span class="mono hud-tag">IDEA PULSE</span>
-          <span class="hud-badge">Govt. &amp; IP</span>
-        </div>
-        <p class="hud-title">Grant &amp; Patent Shield</p>
-        <p class="hud-meta mono">6 Schemes Indexed · 12-Mo Lock</p>
-      </div>
-
-      <div class="hud-widget" data-modes="cofounder" data-target-win="win-contracts">
-        <div class="hud-head">
-          <span class="mono hud-tag">TEAM RADAR</span>
-          <span class="hud-badge">Contracts &amp; Pitch</span>
-        </div>
-        <p class="hud-title">Equity Split &amp; NDA Vault</p>
-        <p class="hud-meta mono">Live Receipt + SHA-NDA Ready</p>
-      </div>
-
-      <div class="hud-widget" data-modes="gig" data-target-win="win-escrow">
-        <div class="hud-head">
-          <span class="mono hud-tag">GIG LEDGER</span>
-          <span class="hud-badge">Escrow &amp; Credits</span>
-        </div>
-        <p class="hud-title">₹2,500 Sprint Escrow</p>
-        <p class="hud-meta mono">Zero Ghosting · Time-Bank Active</p>
-      </div>
-    </aside>
-
-    <!-- Desktop Shortcuts Column (Left) -->
-    <nav class="desktop-shortcuts" aria-label="Desktop Quick Launchers">
-      <button class="shortcut-icon" data-open="win-pitch" type="button">
-        <span class="shortcut-glyph">01</span>
-        <span class="shortcut-name">Pitch_Vault.app</span>
-      </button>
-      <button class="shortcut-icon" data-open="win-grants" type="button">
-        <span class="shortcut-glyph">04</span>
-        <span class="shortcut-name">Scheme_Calc.app</span>
-      </button>
-      <button class="shortcut-icon" data-open="win-sixgen" type="button">
-        <span class="shortcut-glyph">07</span>
-        <span class="shortcut-name">SixGen_Team.dir</span>
-      </button>
-    </nav>
-
-    <!-- WINDOW 0: Hero Welcome Window (Open by Default) -->
-    <section id="win-hero" class="os-window is-open is-focused" data-window="hero" data-modes="idea cofounder gig" aria-labelledby="title-hero">
-      <div class="window-titlebar" data-drag-handle>
-        <div class="window-controls">
-          <button class="win-dot dot-close" data-action="close" type="button" title="Close window (Esc)" aria-label="Close Welcome window"></button>
-          <button class="win-dot dot-min" data-action="minimize" type="button" title="Minimize to dock" aria-label="Minimize Welcome window"></button>
-          <button class="win-dot dot-max" data-action="expand" type="button" title="Expand / Restore" aria-label="Expand Welcome window"></button>
-        </div>
-        <div class="window-title-group">
-          <span class="window-id mono">SYS://WELCOME</span>
-          <h2 id="title-hero" class="window-title">VichaarLok Launchpad</h2>
-        </div>
-        <span class="window-status mono">ACTIVE</span>
-      </div>
-
-      <div class="window-body hero-body">
-        <div class="hero-eyebrow-row">
-          <span class="pill mono">BUILT BY 6 CLASS 11 FOUNDERS // SIXGEN</span>
-          <span class="pill mono">INDIA STUDENT FOUNDER OS</span>
-        </div>
-        <h2 class="hero-headline">Student startups, minus the delusion.</h2>
-        <p class="hero-subheadline">
-          VichaarLok gives young Indian founders NDA-gated investor access, enforceable team equity contracts, escrow-backed micro-internships, automated grant matching, and IP protection in one unified workspace.
-        </p>
-
-        <div class="hero-cta-row">
-          <button id="launch-pillars-btn" class="btn btn-primary" type="button">Launch 6 Pillars Explorer</button>
-          <button id="open-grants-hero-btn" class="btn btn-outline" type="button">Open Grant Calculator</button>
-        </div>
-
-        <div class="hero-stats-grid">
-          <div class="stat-tile">
-            <span class="stat-val mono">06</span>
-            <span class="stat-lbl">Core Founder Modules</span>
+  <main id="top">
+    <!-- 1. Hero Section -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="sanskrit-badge" lang="sa">उद्योगः खलु पुरुषस्य लक्षणम्</span>
+          <h1 class="hero-title">Turn your student idea into a real startup — safely.</h1>
+          <p class="hero-subtitle">
+            Everything a young founder needs in one place: find trustworthy teammates, get legal protection for your idea, earn from 30-day student projects, and discover free government grants.
+          </p>
+          <div class="hero-actions">
+            <a href="#how-it-works" class="btn btn-primary">
+              Start Exploring <span class="arrow-shift" aria-hidden="true">→</span>
+            </a>
+            <a href="#grant-finder" class="btn btn-outline">
+              Check Free Grants
+            </a>
           </div>
-          <div class="stat-tile">
-            <span class="stat-val mono">100%</span>
-            <span class="stat-lbl">Escrow &amp; Contract Safety</span>
+          <div class="hero-trust-row">
+            <span class="trust-chip">Built for Class 9–12 &amp; College Students</span>
+            <span class="trust-chip">Parent &amp; Mentor Friendly</span>
           </div>
-          <div class="stat-tile">
-            <span class="stat-val mono">U-18</span>
-            <span class="stat-lbl">Student-First Compliance</span>
+        </div>
+
+        <!-- Bright, Animated Student Launchpad Card -->
+        <div class="hero-visual-wrap">
+          <div id="launchpad-card" class="launchpad-card" aria-label="Student Launchpad Live Flow">
+            <div class="launchpad-top">
+              <span class="launchpad-kicker">STUDENT LAUNCHPAD PREVIEW</span>
+              <span class="launchpad-status">Safe &amp; Verified</span>
+            </div>
+
+            <div class="launchpad-flow">
+              <div class="float-badge badge-one is-highlighted" data-tip="Free government money matched to your student project — without giving away ownership.">
+                <div class="badge-icon">🏛️</div>
+                <div class="badge-text">
+                  <strong>₹50,000 Grant Matched</strong>
+                  <span>Free Govt. Funding Support</span>
+                </div>
+              </div>
+
+              <div class="flow-arrow-row" aria-hidden="true">
+                <span class="animated-arrow">→</span>
+              </div>
+
+              <div class="float-badge badge-two" data-tip="Clear ownership &amp; role agreement signed between teammates so nobody gets cheated.">
+                <div class="badge-icon">🤝</div>
+                <div class="badge-text">
+                  <strong>Team Agreement Signed ✓</strong>
+                  <span>Fair Split &amp; Roles Locked</span>
+                </div>
+              </div>
+
+              <div class="flow-arrow-row" aria-hidden="true">
+                <span class="animated-arrow">→</span>
+              </div>
+
+              <div class="float-badge badge-three" data-tip="Payment is held safely before work begins, so students always get paid on time.">
+                <div class="badge-icon">💼</div>
+                <div class="badge-text">
+                  <strong>₹3,000 Gig Paid ✓</strong>
+                  <span>30-Day Student Project</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="launchpad-note" aria-live="polite">
+              <span class="note-dot" aria-hidden="true"></span>
+              <p id="launchpad-tip">Free government money matched to your student project — without giving away ownership.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- WINDOW 1: Pitch Vault (Investor Deal-Flow) -->
-    <section id="win-pitch" class="os-window" data-window="pitch" data-modes="cofounder idea" aria-labelledby="title-pitch">
-      <div class="window-titlebar" data-drag-handle>
-        <div class="window-controls">
-          <button class="win-dot dot-close" data-action="close" type="button" aria-label="Close Pitch Vault"></button>
-          <button class="win-dot dot-min" data-action="minimize" type="button" aria-label="Minimize Pitch Vault"></button>
-          <button class="win-dot dot-max" data-action="expand" type="button" aria-label="Expand Pitch Vault"></button>
+    <!-- 2. Interactive "How Can VichaarLok Help You?" Switcher -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">SIMPLE PATHWAYS</span>
+          <h2 class="section-title">How Can VichaarLok Help You?</h2>
+          <p class="section-sub">Pick what you want to do today, and see your simple 3-step roadmap right away.</p>
         </div>
-        <div class="window-title-group">
-          <span class="window-id mono">PILLAR 01 // DEAL-FLOW</span>
-          <h2 id="title-pitch" class="window-title">Pitch Vault</h2>
+
+        <div class="pathway-cards" role="tablist" aria-label="Choose your path">
+          <button class="pathway-btn is-active" data-path="idea" role="tab" aria-selected="true" type="button">
+            <span class="pathway-label">I have an idea 💡</span>
+            <span class="pathway-hint">Protect it &amp; find funding</span>
+          </button>
+          <button class="pathway-btn" data-path="team" role="tab" aria-selected="false" type="button">
+            <span class="pathway-label">I want to join a team 🤝</span>
+            <span class="pathway-hint">Find reliable student builders</span>
+          </button>
+          <button class="pathway-btn" data-path="earn" role="tab" aria-selected="false" type="button">
+            <span class="pathway-label">I want to earn money 💼</span>
+            <span class="pathway-hint">Do safe 30-day projects</span>
+          </button>
         </div>
-        <span class="window-status mono" id="pitch-status-badge">TEASER LOCKED</span>
+
+        <div class="roadmap-bar" aria-live="polite">
+          <article class="roadmap-step">
+            <span class="step-pill">STEP 1</span>
+            <h3 id="road-title-1" class="roadmap-title">Protect Your Idea First</h3>
+            <p id="road-desc-1" class="roadmap-desc">Follow our easy patent guide and keep your secret project details behind a digital privacy agreement.</p>
+          </article>
+
+          <div class="roadmap-arrow" aria-hidden="true">→</div>
+
+          <article class="roadmap-step">
+            <span class="step-pill">STEP 2</span>
+            <h3 id="road-title-2" class="roadmap-title">Find Free Government Grants</h3>
+            <p id="road-desc-2" class="roadmap-desc">Answer 3 quick questions to discover Indian student schemes that can fund your project without taking ownership.</p>
+          </article>
+
+          <div class="roadmap-arrow" aria-hidden="true">→</div>
+
+          <article class="roadmap-step">
+            <span class="step-pill">STEP 3</span>
+            <h3 id="road-title-3" class="roadmap-title">Build With a Safe Team</h3>
+            <p id="road-desc-3" class="roadmap-desc">Match with trustworthy student teammates and sign a fair agreement so everyone knows their role.</p>
+          </article>
+        </div>
       </div>
+    </section>
 
-      <div class="window-body">
-        <div class="toolbar-row">
-          <div class="startup-tabs" role="tablist" aria-label="Select Student Startup Pitch">
-            <button class="mini-tab is-active" data-pitch="kisan" type="button">KisanPulse AI</button>
-            <button class="mini-tab" data-pitch="braille" type="button">Sparsh Tactile</button>
-          </div>
-          <div class="switch-wrap">
-            <span class="switch-label mono">Teaser</span>
-            <button id="pitch-mode-toggle" class="toggle-switch" role="switch" aria-checked="false" type="button" aria-label="Toggle Teaser Mode vs Full Pitch">
-              <span class="toggle-thumb"></span>
-            </button>
-            <span class="switch-label mono">Full Pitch</span>
-          </div>
+    <!-- 3. The 6 Core Features (Clean 2x3 White Cards) -->
+    <section id="core-features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">6 CORE FEATURES</span>
+          <h2 class="section-title">Everything Explained in Plain English</h2>
+          <p class="section-sub">No confusing terms. Click any card below to try a quick, friendly preview.</p>
         </div>
 
-        <div class="pitch-card">
-          <div class="pitch-header">
+        <div class="features-grid">
+          <button class="feature-card" type="button" data-demo="pitch">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z" />
+                <path d="M9.5 12l2 2 3.5-4" />
+              </svg>
+            </span>
+            <h3 class="feature-title">1. Safe Investor Pitching</h3>
+            <p class="feature-desc">Share a short summary of your idea first. Investors must sign a digital privacy agreement before seeing your secret details.</p>
+            <span class="feature-link">See How It Works <span class="arrow-shift" aria-hidden="true">→</span></span>
+          </button>
+
+          <button class="feature-card" type="button" data-demo="team">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6M8 13h8M8 17h5" />
+              </svg>
+            </span>
+            <h3 class="feature-title">2. Find Teammates &amp; Fair Agreements</h3>
+            <p class="feature-desc">Find coders, designers, or marketers from other schools/colleges and lock in clear role &amp; ownership agreements so nobody gets cheated.</p>
+            <span class="feature-link">See How It Works <span class="arrow-shift" aria-hidden="true">→</span></span>
+          </button>
+
+          <button class="feature-card" type="button" data-demo="gigs">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+                <circle cx="12" cy="12" r="2.5" />
+              </svg>
+            </span>
+            <h3 class="feature-title">3. Paid 30-Day Student Gigs</h3>
+            <p class="feature-desc">Earn real pocket money by doing short 30-day projects for startups. Payment is safely held in advance so you are guaranteed to get paid on time.</p>
+            <span class="feature-link">See How It Works <span class="arrow-shift" aria-hidden="true">→</span></span>
+          </button>
+
+          <button class="feature-card" type="button" data-demo="grants">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" />
+              </svg>
+            </span>
+            <h3 class="feature-title">4. Free Government Grant Finder</h3>
+            <p class="feature-desc">Answer 3 simple questions to see which Indian government schemes (like <em>SISFS</em> or <em>Mudra</em>) can fund your project without taking away your ownership.</p>
+            <span class="feature-link">See How It Works <span class="arrow-shift" aria-hidden="true">→</span></span>
+          </button>
+
+          <button class="feature-card" type="button" data-demo="swap">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </span>
+            <h3 class="feature-title">5. 1-on-1 Skill Swap &amp; Mentorship</h3>
+            <p class="feature-desc">Help another student for 1 hour (like designing a poster) and earn 1 hour of help in return (like coding help or pitch practice).</p>
+            <span class="feature-link">See How It Works <span class="arrow-shift" aria-hidden="true">→</span></span>
+          </button>
+
+          <button class="feature-card" type="button" data-demo="patent">
+            <span class="feature-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="5" y="11" width="14" height="9" rx="2" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+              </svg>
+            </span>
+            <h3 class="feature-title">6. Protect Your Idea (Patent Help)</h3>
+            <p class="feature-desc">Easily file a 12-month basic patent to protect your invention and connect with government-approved patent lawyers at low student fees.</p>
+            <span class="feature-link">See How It Works <span class="arrow-shift" aria-hidden="true">→</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Simple Government Grant Finder -->
+    <section id="grant-finder" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">FREE GOVERNMENT GRANTS</span>
+          <h2 class="section-title">Simple Government Grant Finder</h2>
+          <p class="section-sub">Pick 3 simple options below to see which Indian government schemes can support your project.</p>
+        </div>
+
+        <div class="grant-card">
+          <div class="grant-step">
+            <span class="grant-q">1. Where is your project right now?</span>
+            <div class="choice-grid" data-choice="stage">
+              <button class="choice-btn is-active" data-val="Just an Idea" type="button">Just an Idea</button>
+              <button class="choice-btn" data-val="Built a Working Sample" type="button">Built a Working Sample</button>
+              <button class="choice-btn" data-val="Already Earning" type="button">Already Earning</button>
+            </div>
+          </div>
+
+          <div class="grant-step">
+            <span class="grant-q">2. How much money do you need?</span>
+            <div class="choice-grid" data-choice="money">
+              <button class="choice-btn is-active" data-val="Under ₹2 Lakhs" type="button">Under ₹2 Lakhs</button>
+              <button class="choice-btn" data-val="₹2 Lakhs – ₹10 Lakhs" type="button">₹2 Lakhs – ₹10 Lakhs</button>
+              <button class="choice-btn" data-val="₹10 Lakhs – ₹50 Lakhs" type="button">₹10 Lakhs – ₹50 Lakhs</button>
+            </div>
+          </div>
+
+          <div class="grant-toggle-row">
             <div>
-              <h3 id="pitch-startup-name" class="card-heading">KisanPulse AI</h3>
-              <p id="pitch-startup-tag" class="card-sub">Soil spectroscopy + vernacular advisory for smallholders · Class 11–12 Team, Pune</p>
+              <span class="grant-q">3. School / College Student Status</span>
+              <p class="toggle-help">Includes student-friendly support and parent/teacher co-sign notes if you are under 18.</p>
             </div>
-            <span id="pitch-ask-badge" class="pill mono">ASK: ₹8L Pre-Seed</span>
+            <label class="toggle-label">
+              <button id="student-toggle" class="toggle-pill is-on" role="switch" aria-checked="true" type="button">
+                <span class="toggle-circle"></span>
+              </button>
+              <span>School / College Student</span>
+            </label>
           </div>
 
-          <div class="pitch-public-grid">
-            <div class="info-box">
-              <span class="box-lbl">Problem</span>
-              <p id="pitch-problem">42% fertilizer overuse from delayed lab soil testing.</p>
-            </div>
-            <div class="info-box">
-              <span class="box-lbl">Traction (Public)</span>
-              <p id="pitch-traction">140 pilot farms · 92% retention over 2 crop cycles.</p>
-            </div>
-          </div>
-
-          <div id="pitch-protected-zone" class="protected-zone is-locked">
-            <div class="protected-content">
-              <div class="protected-grid">
-                <div class="metric-box">
-                  <span class="box-lbl mono">Unit Economics &amp; MRR</span>
-                  <strong id="pitch-financials" class="mono">₹68,400 MRR · 64% Gross Margin</strong>
-                </div>
-                <div class="metric-box">
-                  <span class="box-lbl mono">Cap Table &amp; IP Filing</span>
-                  <strong id="pitch-ip" class="mono">App #202621048192 · 3 Founders (33.3% eq.)</strong>
-                </div>
+          <div class="grant-results-panel" aria-live="polite">
+            <div class="results-header">
+              <div>
+                <span class="results-kicker">MATCHING GOVERNMENT SCHEMES</span>
+                <h3 id="grant-count-title" class="results-title">3 Schemes Found For You</h3>
               </div>
-              <p id="pitch-secret-note" class="secret-note">Calibration dataset &amp; hardware BOM unlocked for verified counterparty inspection.</p>
+              <button id="copy-grants-btn" class="btn btn-outline btn-sm" type="button">Copy My Result</button>
             </div>
 
-            <div id="nda-gate" class="nda-gate">
-              <p class="nda-copy">Financials, BOM &amp; IP IDs are blurred in Teaser Mode to protect student founders from idea theft.</p>
-              <button id="sign-nda-btn" class="btn btn-primary btn-sm" type="button">Sign Digital NDA</button>
-            </div>
-          </div>
-
-          <div id="nda-receipt" class="receipt-strip mono" hidden>
-            <span>NDA SIGNED // HASH: <strong id="nda-hash-val"></strong></span>
-            <span id="nda-time-val"></span>
+            <ul id="grant-list" class="grant-list"></ul>
+            <p id="copy-feedback" class="copy-feedback" aria-live="polite"></p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- WINDOW 2: Team Matchmaker & Contracts -->
-    <section id="win-contracts" class="os-window" data-window="contracts" data-modes="cofounder" aria-labelledby="title-contracts">
-      <div class="window-titlebar" data-drag-handle>
-        <div class="window-controls">
-          <button class="win-dot dot-close" data-action="close" type="button" aria-label="Close Team Contracts"></button>
-          <button class="win-dot dot-min" data-action="minimize" type="button" aria-label="Minimize Team Contracts"></button>
-          <button class="win-dot dot-max" data-action="expand" type="button" aria-label="Expand Team Contracts"></button>
-        </div>
-        <div class="window-title-group">
-          <span class="window-id mono">PILLAR 02 // CO-FOUNDER LEGAL</span>
-          <h2 id="title-contracts" class="window-title">Team Matchmaker &amp; Contracts</h2>
-        </div>
-        <span class="window-status mono">SPLIT ENGINE</span>
-      </div>
-
-      <div class="window-body">
-        <p class="body-intro">Eliminate verbal co-founder disputes before shipping line one. Adjust equity, assign roles, and lock a timestamped student founder pact.</p>
-
-        <div class="splitter-grid">
-          <div class="founder-panel">
-            <div class="panel-top">
-              <label for="founder-a-role" class="mono box-lbl">FOUNDER A</label>
-              <strong id="founder-a-pct" class="pct-readout mono">60%</strong>
-            </div>
-            <select id="founder-a-role" class="os-input" aria-label="Founder A Role">
-              <option value="Tech &amp; Product Architecture">Tech &amp; Product Architecture</option>
-              <option value="Hardware &amp; Prototyping">Hardware &amp; Prototyping</option>
-              <option value="AI &amp; Data Systems">AI &amp; Data Systems</option>
-            </select>
-            <input id="slider-founder-a" class="os-range" type="range" min="10" max="90" step="5" value="60" aria-label="Founder A Equity Percentage" />
-          </div>
-
-          <div class="founder-panel">
-            <div class="panel-top">
-              <label for="founder-b-role" class="mono box-lbl">FOUNDER B</label>
-              <strong id="founder-b-pct" class="pct-readout mono">40%</strong>
-            </div>
-            <select id="founder-b-role" class="os-input" aria-label="Founder B Role">
-              <option value="Growth, GTM &amp; Operations">Growth, GTM &amp; Operations</option>
-              <option value="Design &amp; Brand Systems">Design &amp; Brand Systems</option>
-              <option value="Finance &amp; Grant Compliance">Finance &amp; Grant Compliance</option>
-            </select>
-            <input id="slider-founder-b" class="os-range" type="range" min="10" max="90" step="5" value="40" aria-label="Founder B Equity Percentage" />
-          </div>
+    <!-- 5. Real SixGen Founding Team Section -->
+    <section id="meet-sixgen" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">MEET SIXGEN</span>
+          <h2 class="section-title">Built by 6 Class 11 Student Founders</h2>
+          <p class="section-sub">We started VichaarLok so school and college students across India have a safe, honest place to turn ideas into reality.</p>
         </div>
 
-        <div class="equity-bar-wrap" aria-hidden="true">
-          <div id="equity-bar-a" class="equity-bar-a" style="width: 60%"></div>
-          <div id="equity-bar-b" class="equity-bar-b" style="width: 40%"></div>
-        </div>
+        <div class="team-grid">
+          <article class="team-card">
+            <span class="team-initials">YV</span>
+            <h3 class="team-name">Yahvi</h3>
+            <span class="team-role-badge">CEO</span>
+            <p class="team-title">Chief Executive Officer</p>
+          </article>
 
-        <div class="contract-options">
-          <label class="checkbox-pill">
-            <input id="vesting-check" type="checkbox" checked />
-            <span>4-Yr Vesting / 1-Yr Cliff</span>
-          </label>
-          <label class="checkbox-pill">
-            <input id="guardian-check" type="checkbox" checked />
-            <span>Under-18 Parent/Guardian Co-Sign</span>
-          </label>
-        </div>
+          <article class="team-card">
+            <span class="team-initials">NP</span>
+            <h3 class="team-name">Noopur</h3>
+            <span class="team-role-badge">CMO</span>
+            <p class="team-title">Marketing &amp; Pitching Head</p>
+          </article>
 
-        <div class="terminal-receipt">
-          <div class="terminal-head mono">
-            <span>DIGITAL RECEIPT PREVIEW</span>
-            <button id="copy-contract-btn" class="btn btn-outline btn-xs" type="button">Copy Receipt</button>
-          </div>
-          <pre id="contract-receipt-pre" class="mono"></pre>
+          <article class="team-card">
+            <span class="team-initials">AK</span>
+            <h3 class="team-name">Akhtar</h3>
+            <span class="team-role-badge">CTO</span>
+            <p class="team-title">Technical Head</p>
+          </article>
+
+          <article class="team-card">
+            <span class="team-initials">AV</span>
+            <h3 class="team-name">Avika</h3>
+            <span class="team-role-badge">COO</span>
+            <p class="team-title">Head of Operations</p>
+          </article>
+
+          <article class="team-card">
+            <span class="team-initials">LT</span>
+            <h3 class="team-name">Latika</h3>
+            <span class="team-role-badge">CFO</span>
+            <p class="team-title">Finance</p>
+          </article>
+
+          <article class="team-card">
+            <span class="team-initials">YV</span>
+            <h3 class="team-name">Yuvraj</h3>
+            <span class="team-role-badge">HR</span>
+            <p class="team-title">Human Resources</p>
+          </article>
         </div>
       </div>
     </section>
-
-    <!-- WINDOW 3: Micro-Internship Escrow -->
-    <section id="win-escrow" class="os-window" data-window="escrow" data-modes="gig" aria-labelledby="title-escrow">
-      <div class="window-titlebar" data-drag-handle>
-        <div class="window-controls">
-          <button class="win-dot dot-close" data-action="close" type="button" aria-label="Close Escrow"></button>
-          <button class="win-dot dot-min" data-action="minimize" type="button" aria-label="Minimize Escrow"></button>
-          <button class="win-dot dot-max" data-action="expand" type="button" aria-label="Expand Escrow"></button>
-        </div>
-        <div class="window-title-group">
-          <span class="window-id mono">PILLAR 03 // PAID GIG PROTECTION</span>
-          <h2 id="title-escrow" class="window-title">Micro-Internship Escrow</h2>
-        </div>
-        <span class="window-status mono" id="escrow-stage-tag">STAGE 1 / 3</span>
-      </div>
-
-      <div class="window-body">
-        <p class="body-intro">Students never work unpaid "for exposure." Stipends lock upfront in VichaarLok Escrow before the 30-day sprint begins.</p>
-
-        <div class="escrow-stepper" role="group" aria-label="Escrow Workflow Stages">
-          <button class="escrow-step is-active" data-stage="1" type="button">
-            <span class="step-num mono">01</span>
-            <span class="step-text">₹2,500 Locked in Wallet</span>
-          </button>
-          <button class="escrow-step" data-stage="2" type="button">
-            <span class="step-num mono">02</span>
-            <span class="step-text">30-Day Sprint Submitted</span>
-          </button>
-          <button class="escrow-step" data-stage="3" type="button">
-            <span class="step-num mono">03</span>
-            <span class="step-text">Funds Released</span>
-          </button>
-        </div>
-
-        <div class="progress-track">
-          <div id="escrow-progress" class="progress-fill" style="width: 33.33%"></div>
-        </div>
-
-        <div id="escrow-detail-card" class="escrow-detail">
-          <div class="escrow-row mono">
-            <span>SPRINT ID: #VL-INT-0842</span>
-            <span id="escrow-ledger-status">LOCKED IN ESCROW</span>
-          </div>
-          <h3 id="escrow-headline" class="card-heading">Stipend Secured: ₹2,500 Held Safely</h3>
-          <p id="escrow-desc" class="card-sub">Startup founder has deposited ₹2,500 into VichaarLok Escrow. Intern can now begin the Landing Page + Auth UI milestone with guaranteed payout protection.</p>
-          <div class="escrow-actions">
-            <button id="escrow-advance-btn" class="btn btn-primary btn-sm" type="button">Advance to Next Stage</button>
-            <button id="escrow-reset-btn" class="btn btn-outline btn-sm" type="button">Reset Simulation</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- WINDOW 4: Govt. Scheme Calculator (Flagship Interactive Tool) -->
-    <section id="win-grants" class="os-window" data-window="grants" data-modes="idea" aria-labelledby="title-grants">
-      <div class="window-titlebar" data-drag-handle>
-        <div class="window-controls">
-          <button class="win-dot dot-close" data-action="close" type="button" aria-label="Close Grant Calculator"></button>
-          <button class="win-dot dot-min" data-action="minimize" type="button" aria-label="Minimize Grant Calculator"></button>
-          <button class="win-dot dot-max" data-action="expand" type="button" aria-label="Expand Grant Calculator"></button>
-        </div>
-        <div class="window-title-group">
-          <span class="window-id mono">PILLAR 04 // FLAGSHIP WIZARD</span>
-          <h2 id="title-grants" class="window-title">Govt. Scheme Calculator</h2>
-        </div>
-        <span class="window-status mono" id="grant-count-badge">4 MATCHES</span>
-      </div>
-
-      <div class="window-body">
-        <div class="wizard-controls">
-          <div class="wizard-field">
-            <span class="box-lbl mono">STARTUP STAGE</span>
-            <div class="seg-group" data-filter="stage">
-              <button class="seg-btn is-active" data-val="Idea" type="button">Idea</button>
-              <button class="seg-btn" data-val="Prototype" type="button">Prototype</button>
-              <button class="seg-btn" data-val="Early Revenue" type="button">Early Revenue</button>
-            </div>
-          </div>
-
-          <div class="wizard-field">
-            <span class="box-lbl mono">FUNDING NEED</span>
-            <div class="seg-group" data-filter="funding">
-              <button class="seg-btn is-active" data-val="<2L" type="button">&lt; ₹2L</button>
-              <button class="seg-btn" data-val="2L-10L" type="button">₹2L–10L</button>
-              <button class="seg-btn" data-val="10L-50L" type="button">₹10L–50L</button>
-            </div>
-          </div>
-
-          <div class="wizard-row-2">
-            <div class="wizard-field">
-              <label for="grant-sector-select" class="box-lbl mono">SECTOR</label>
-              <select id="grant-sector-select" class="os-input">
-                <option value="All">All Sectors</option>
-                <option value="DeepTech">DeepTech &amp; Hardware</option>
-                <option value="Software">EdTech, SaaS &amp; AI</option>
-                <option value="Impact">Climate, Agri &amp; Social</option>
-                <option value="Commerce">D2C &amp; Local Services</option>
-              </select>
-            </div>
-
-            <div class="wizard-field u18-toggle-box">
-              <span class="box-lbl mono">FOUNDER AGE GATE</span>
-              <div class="switch-wrap">
-                <button id="u18-toggle" class="toggle-switch is-on" role="switch" aria-checked="true" type="button" aria-label="Under-18 Student Founder">
-                  <span class="toggle-thumb"></span>
-                </button>
-                <span class="u18-label">Under-18 Student Founder</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div id="grant-results-list" class="grant-results" aria-live="polite"></div>
-
-        <div class="wizard-footer">
-          <span id="grant-u18-note" class="mono u18-note">U-18 Filter Active: Prioritizing minor-friendly incubators &amp; guardian co-sign routes.</span>
-          <button id="copy-grant-brief-btn" class="btn btn-primary btn-sm" type="button">Copy Eligibility Brief</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- WINDOW 5: Time-Bank Mentorship -->
-    <section id="win-timebank" class="os-window" data-window="timebank" data-modes="gig cofounder" aria-labelledby="title-timebank">
-      <div class="window-titlebar" data-drag-handle>
-        <div class="window-controls">
-          <button class="win-dot dot-close" data-action="close" type="button" aria-label="Close Time-Bank"></button>
-          <button class="win-dot dot-min" data-action="minimize" type="button" aria-label="Minimize Time-Bank"></button>
-          <button class="win-dot dot-max" data-action="expand" type="button" aria-label="Expand Time-Bank"></button>
-        </div>
-        <div class="window-title-group">
-          <span class="window-id mono">PILLAR 05 // SKILL-SWAP LEDGER</span>
-          <h2 id="title-timebank" class="window-title">Time-Bank Mentorship</h2>
-        </div>
-        <span class="window-status mono" id="tb-balance-pill">4.0 TC</span>
-      </div>
-
-      <div class="window-body">
-        <div class="balance-banner">
-          <div>
-            <span class="box-lbl mono">YOUR TIME-CREDIT BALANCE</span>
-            <div class="balance-big mono"><span id="tb-balance-val">4.0</span> <small>Time-Credits (1 hr = 1 TC)</small></div>
-          </div>
-          <span class="pill mono">ZERO-CASH BARTER</span>
-        </div>
-
-        <div class="tb-grid">
-          <div class="tb-card">
-            <span class="box-lbl mono">OFFER A SKILL (+ CREDITS)</span>
-            <select id="tb-offer-skill" class="os-input" aria-label="Select skill to offer">
-              <option value="Frontend Dev">Frontend Dev (HTML/CSS/JS)</option>
-              <option value="UI/UX Figma">UI/UX Figma Prototyping</option>
-              <option value="Python / ML">Python &amp; Data Cleanup</option>
-              <option value="Reel &amp; Deck Edit">Pitch Video &amp; Deck Polish</option>
-            </select>
-            <div class="hours-row">
-              <label for="tb-offer-hours" class="mono">Hours: <strong id="tb-offer-hours-lbl">2</strong>h</label>
-              <input id="tb-offer-hours" class="os-range" type="range" min="1" max="5" step="1" value="2" />
-            </div>
-            <button id="tb-offer-btn" class="btn btn-primary btn-sm" type="button">Offer <span id="tb-offer-btn-hrs">2</span> hrs (+<span id="tb-offer-btn-tc">2</span> TC)</button>
-          </div>
-
-          <div class="tb-card">
-            <span class="box-lbl mono">REDEEM MENTORSHIP (- CREDITS)</span>
-            <select id="tb-redeem-mentor" class="os-input" aria-label="Select mentorship session">
-              <option value="Pitch Deck Review|2">Pitch Deck Review (2 TC)</option>
-              <option value="DPIIT &amp; Legal Clinic|2">DPIIT &amp; Legal Clinic (2 TC)</option>
-              <option value="Mock Investor Q&amp;A|3">Mock Investor Q&amp;A (3 TC)</option>
-              <option value="Quick GTM Audit|1">Quick GTM Audit (1 TC)</option>
-            </select>
-            <p class="card-sub">Matched with verified Class 12 alumni &amp; early-stage operators.</p>
-            <button id="tb-redeem-btn" class="btn btn-outline btn-sm" type="button">Redeem 2 Time-Credits</button>
-          </div>
-        </div>
-
-        <div class="tb-ledger">
-          <span class="box-lbl mono">RECENT CREDIT TRANSACTIONS</span>
-          <ul id="tb-ledger-list" class="mono ledger-list">
-            <li><span>[INIT] SixGen Onboarding Bonus</span><strong>+4.0 TC</strong></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- WINDOW 6: IP & Patent Help Desk -->
-    <section id="win-ip" class="os-window" data-window="ip" data-modes="idea" aria-labelledby="title-ip">
-      <div class="window-titlebar" data-drag-handle>
-        <div class="window-controls">
-          <button class="win-dot dot-close" data-action="close" type="button" aria-label="Close IP Help Desk"></button>
-          <button class="win-dot dot-min" data-action="minimize" type="button" aria-label="Minimize IP Help Desk"></button>
-          <button class="win-dot dot-max" data-action="expand" type="button" aria-label="Expand IP Help Desk"></button>
-        </div>
-        <div class="window-title-group">
-          <span class="window-id mono">PILLAR 06 // PATENT &amp; SIPP</span>
-          <h2 id="title-ip" class="window-title">IP &amp; Patent Help Desk</h2>
-        </div>
-        <span class="window-status mono" id="ip-readiness-badge">50% READY</span>
-      </div>
-
-      <div class="window-body">
-        <span class="box-lbl mono">12-MONTH PROVISIONAL PATENT LOCK-IN TIMELINE</span>
-        <div class="timeline-track" role="group" aria-label="Provisional Patent Timeline">
-          <button class="tl-node is-active" data-tl="0" type="button">
-            <span class="tl-mo mono">M0</span>
-            <span class="tl-name">Prior Art</span>
-          </button>
-          <button class="tl-node" data-tl="1" type="button">
-            <span class="tl-mo mono">M1</span>
-            <span class="tl-name">Provisional Lock</span>
-          </button>
-          <button class="tl-node" data-tl="6" type="button">
-            <span class="tl-mo mono">M6</span>
-            <span class="tl-name">Pilot &amp; Pitch</span>
-          </button>
-          <button class="tl-node" data-tl="12" type="button">
-            <span class="tl-mo mono">M12</span>
-            <span class="tl-name">Complete Spec</span>
-          </button>
-        </div>
-        <p id="ip-timeline-desc" class="timeline-note">Month 0: Run Indian Patent Office (InPASS) &amp; Google Patents sweep before sharing prototypes publicly.</p>
-
-        <div class="ip-progress-header">
-          <span class="box-lbl mono">SIPP ATTORNEY READINESS CHECKLIST</span>
-          <strong id="ip-pct-text" class="mono">50% Complete</strong>
-        </div>
-        <div class="progress-track">
-          <div id="ip-progress-bar" class="progress-fill" style="width: 50%"></div>
-        </div>
-
-        <div class="checklist-stack" id="ip-checklist">
-          <label class="check-item">
-            <input type="checkbox" checked />
-            <span>InPASS Prior-Art Novelty Search Log Completed</span>
-          </label>
-          <label class="check-item">
-            <input type="checkbox" checked />
-            <span>Architecture Diagrams &amp; Dated Lab Notebook Exported</span>
-          </label>
-          <label class="check-item">
-            <input type="checkbox" />
-            <span>DPIIT Recognition / Student Incubator Endorsement Letter</span>
-          </label>
-          <label class="check-item">
-            <input type="checkbox" />
-            <span>Form 1 &amp; Form 2 Provisional Draft Reviewed by SIPP Facilitator</span>
-          </label>
-        </div>
-      </div>
-    </section>
-
-    <!-- WINDOW 7: About SixGen Window -->
-    <section id="win-sixgen" class="os-window" data-window="sixgen" data-modes="idea cofounder gig" aria-labelledby="title-sixgen">
-      <div class="window-titlebar" data-drag-handle>
-        <div class="window-controls">
-          <button class="win-dot dot-close" data-action="close" type="button" aria-label="Close About SixGen"></button>
-          <button class="win-dot dot-min" data-action="minimize" type="button" aria-label="Minimize About SixGen"></button>
-          <button class="win-dot dot-max" data-action="expand" type="button" aria-label="Expand About SixGen"></button>
-        </div>
-        <div class="window-title-group">
-          <span class="window-id mono">TEAM // SIXGEN CLASS 11</span>
-          <h2 id="title-sixgen" class="window-title">About SixGen</h2>
-        </div>
-        <span class="window-status mono">6 FOUNDERS</span>
-      </div>
-
-      <div class="window-body">
-        <p class="vision-note">
-          <strong>Why SixGen built VichaarLok:</strong> Six Class 11 builders tired of seeing high-school ideas die between unverified WhatsApp pitch groups, ghosted freelance gigs, and confusing grant PDFs. We built the launchpad we wished existed on Day 1.
-        </p>
-
-        <div class="founders-grid" id="founders-grid">
-          <button class="founder-chip is-active" data-founder="0" type="button">
-            <span class="founder-init mono">AS</span>
-            <span class="founder-meta"><strong>Aarav Sharma</strong><small>OS &amp; Systems</small></span>
-          </button>
-          <button class="founder-chip" data-founder="1" type="button">
-            <span class="founder-init mono">AV</span>
-            <span class="founder-meta"><strong>Ananya Verma</strong><small>Product &amp; UX</small></span>
-          </button>
-          <button class="founder-chip" data-founder="2" type="button">
-            <span class="founder-init mono">KM</span>
-            <span class="founder-meta"><strong>Kabir Mehta</strong><small>Legal &amp; Escrow</small></span>
-          </button>
-          <button class="founder-chip" data-founder="3" type="button">
-            <span class="founder-init mono">DN</span>
-            <span class="founder-meta"><strong>Diya Nair</strong><small>Grants &amp; Policy</small></span>
-          </button>
-          <button class="founder-chip" data-founder="4" type="button">
-            <span class="founder-init mono">RK</span>
-            <span class="founder-meta"><strong>Rohan Kulkarni</strong><small>Time-Bank &amp; Growth</small></span>
-          </button>
-          <button class="founder-chip" data-founder="5" type="button">
-            <span class="founder-init mono">MI</span>
-            <span class="founder-meta"><strong>Meera Iyer</strong><small>IP &amp; Research</small></span>
-          </button>
-        </div>
-
-        <div id="founder-spotlight" class="founder-spotlight">
-          <span class="mono box-lbl" id="spotlight-role">CLASS 11 // OS &amp; SYSTEMS ARCHITECT</span>
-          <p id="spotlight-quote">“Student founders don’t need hype decks—they need clean contracts, locked escrow, and real timelines.”</p>
-        </div>
-
-        <form id="sixgen-waitlist-form" class="inline-waitlist">
-          <label for="sixgen-email" class="sr-only">Student founder email</label>
-          <input id="sixgen-email" class="os-input" type="email" placeholder="founder@school-or-startup.in" required />
-          <button class="btn btn-primary btn-sm" type="submit">Request Early Access</button>
-        </form>
-        <p id="sixgen-waitlist-msg" class="mono form-feedback" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <!-- Corner Reset Workspace Button -->
-    <button id="reset-workspace-btn" class="reset-ws-btn mono" type="button" title="Arrange open windows neatly">
-      Reset Workspace
-    </button>
   </main>
 
-  <!-- Floating Bottom Dock -->
-  <nav class="floating-dock-wrap" aria-label="VichaarLok OS Dock">
-    <div class="floating-dock">
-      <button class="dock-item is-open" data-win="win-hero" data-modes="idea cofounder gig" type="button" aria-label="Welcome Home">
-        <span class="dock-tooltip">Welcome OS</span>
-        <span class="dock-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z" />
-          </svg>
-        </span>
-        <span class="dock-dot"></span>
-      </button>
-
-      <span class="dock-divider" aria-hidden="true"></span>
-
-      <button class="dock-item" data-win="win-pitch" data-modes="cofounder idea" type="button" aria-label="1. Pitch Vault">
-        <span class="dock-tooltip">1. Pitch Vault</span>
-        <span class="dock-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="4" y="10" width="16" height="10" rx="2" />
-            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-          </svg>
-        </span>
-        <span class="dock-dot"></span>
-      </button>
-
-      <button class="dock-item" data-win="win-contracts" data-modes="cofounder" type="button" aria-label="2. Team &amp; Contracts">
-        <span class="dock-tooltip">2. Team &amp; Contracts</span>
-        <span class="dock-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <path d="M14 2v6h6M8 13h8M8 17h5" />
-          </svg>
-        </span>
-        <span class="dock-dot"></span>
-      </button>
-
-      <button class="dock-item" data-win="win-escrow" data-modes="gig" type="button" aria-label="3. Micro-Internship Escrow">
-        <span class="dock-tooltip">3. Escrow</span>
-        <span class="dock-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="2" y="6" width="20" height="12" rx="2" />
-            <circle cx="12" cy="12" r="2.5" />
-            <path d="M6 12h.01M18 12h.01" />
-          </svg>
-        </span>
-        <span class="dock-dot"></span>
-      </button>
-
-      <button class="dock-item" data-win="win-grants" data-modes="idea" type="button" aria-label="4. Govt. Scheme Calculator">
-        <span class="dock-tooltip">4. Grant Calculator</span>
-        <span class="dock-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="4" y="2" width="16" height="20" rx="2" />
-            <path d="M8 6h8M8 11h2M12 11h4M8 15h2M12 15h4M8 19h8" />
-          </svg>
-        </span>
-        <span class="dock-dot"></span>
-      </button>
-
-      <button class="dock-item" data-win="win-timebank" data-modes="gig cofounder" type="button" aria-label="5. Time-Bank Mentorship">
-        <span class="dock-tooltip">5. Time-Bank</span>
-        <span class="dock-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-          </svg>
-        </span>
-        <span class="dock-dot"></span>
-      </button>
-
-      <button class="dock-item" data-win="win-ip" data-modes="idea" type="button" aria-label="6. IP &amp; Patent Help Desk">
-        <span class="dock-tooltip">6. IP &amp; Patent Desk</span>
-        <span class="dock-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z" />
-            <path d="M9.5 12l2 2 3.5-4" />
-          </svg>
-        </span>
-        <span class="dock-dot"></span>
-      </button>
-
-      <button class="dock-item" data-win="win-sixgen" data-modes="idea cofounder gig" type="button" aria-label="7. About SixGen">
-        <span class="dock-tooltip">7. About SixGen</span>
-        <span class="dock-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="9" cy="8" r="3" />
-            <circle cx="16.5" cy="9.5" r="2.5" />
-            <path d="M3 19c0-3 2.5-5 6-5s6 2 6 5M14.5 14c2.8 0 5 1.7 5 4.5" />
-          </svg>
-        </span>
-        <span class="dock-dot"></span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Early Access Waitlist Modal -->
-  <div id="waitlist-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <div class="window-titlebar">
-        <div class="window-controls">
-          <button id="close-modal-dot" class="win-dot dot-close" type="button" aria-label="Close modal"></button>
-        </div>
-        <div class="window-title-group">
-          <span class="window-id mono">EARLY ACCESS // COHORT 01</span>
-          <h2 id="modal-title" class="window-title">Join VichaarLok Waitlist</h2>
-        </div>
-        <span class="window-status mono">OPEN</span>
-      </div>
-      <div class="modal-body">
-        <p class="body-intro">Reserve your student founder workspace handle with SixGen. Priority onboarding for Class 9–12 and undergrad builders.</p>
-        <form id="modal-waitlist-form" class="modal-form">
-          <label class="modal-label">
-            <span class="mono box-lbl">FOUNDER NAME</span>
-            <input id="modal-name" class="os-input" type="text" placeholder="e.g. Siddharth Rao (Class 11)" required />
-          </label>
-          <label class="modal-label">
-            <span class="mono box-lbl">EMAIL ADDRESS</span>
-            <input id="modal-email" class="os-input" type="email" placeholder="you@domain.in" required />
-          </label>
-          <label class="modal-label">
-            <span class="mono box-lbl">PRIMARY TRACK</span>
-            <select id="modal-track" class="os-input">
-              <option value="Idea + Grant Matching">Idea + Grant Matching</option>
-              <option value="Co-Founder + Equity Contracts">Co-Founder + Equity Contracts</option>
-              <option value="Paid Micro-Internships">Paid Micro-Internships</option>
-            </select>
-          </label>
-          <div class="modal-actions">
-            <button id="cancel-modal-btn" class="btn btn-outline btn-sm" type="button">Cancel</button>
-            <button class="btn btn-primary btn-sm" type="submit">Lock Waitlist Seat</button>
+  <!-- 6. Launch-Ready Footer & Early Access Form -->
+  <footer id="contact" class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-info">
+          <div class="footer-brand">
+            <span class="brand-mark footer-mark" aria-hidden="true">V</span>
+            <div>
+              <strong class="footer-name">VichaarLok</strong>
+              <span class="footer-sub">by SixGen</span>
+            </div>
           </div>
-        </form>
-        <p id="modal-feedback" class="mono form-feedback" aria-live="polite"></p>
+          <p class="footer-blurb">
+            A safe, student-first launchpad helping young builders protect ideas, form fair teams, earn from 30-day gigs, and unlock Indian government grants.
+          </p>
+          <div class="footer-links">
+            <a href="mailto:hello@vichaarlok.in" class="footer-link">hello@vichaarlok.in</a>
+            <span class="link-sep" aria-hidden="true">•</span>
+            <a href="#how-it-works" class="footer-link">Instagram</a>
+            <span class="link-sep" aria-hidden="true">•</span>
+            <a href="#core-features" class="footer-link">LinkedIn</a>
+            <span class="link-sep" aria-hidden="true">•</span>
+            <a href="#meet-sixgen" class="footer-link">GitHub</a>
+          </div>
+        </div>
+
+        <div class="footer-signup-box">
+          <h3 class="signup-title">Join Early Access / Contact Us</h3>
+          <p class="signup-sub">Leave your name and email to get early access when we open the next student cohort.</p>
+          <form id="footer-signup-form" class="signup-form">
+            <div class="signup-inputs">
+              <label for="footer-name" class="sr-only">Your name</label>
+              <input id="footer-name" class="footer-input" type="text" placeholder="Enter your name" required />
+              <label for="footer-email" class="sr-only">Your email</label>
+              <input id="footer-email" class="footer-input" type="email" placeholder="Enter your email" required />
+            </div>
+            <button class="btn btn-primary" type="submit">
+              Join VichaarLok <span class="arrow-shift" aria-hidden="true">→</span>
+            </button>
+          </form>
+          <p id="footer-signup-msg" class="signup-msg" aria-live="polite"></p>
+        </div>
       </div>
+
+      <div class="footer-bottom">
+        <p>Built with pride by SixGen • <span lang="sa">उद्योगः खलु पुरुषस्य लक्षणम्</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Friendly Interactive Preview & Early Access Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div>
+          <span id="modal-tag" class="modal-tag">EASY PREVIEW</span>
+          <h2 id="modal-title" class="modal-title">Feature Preview</h2>
+        </div>
+        <button id="modal-close" class="modal-close" type="button" aria-label="Close popup">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
     </div>
   </div>
-
-  <!-- Tactile Toast Notification -->
-  <div id="os-toast" class="os-toast mono" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
 </body>
